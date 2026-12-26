@@ -1,0 +1,19 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-or-later"
+[[mods]]
+modId = "gungames"
+version = "${mod_version}"
+displayName = "Gun Minigames"
+[[dependencies.gungames]]
+modId = "tacz"
+type = "required"
+versionRange = "[1.2.0,)"
+ordering = "AFTER"
+side = "BOTH"
+[[dependencies.gungames]]
+modId = "battleroyale"
+type = "required"
+versionRange = "[0.5.7,)"
+ordering = "AFTER"
+side = "BOTH"

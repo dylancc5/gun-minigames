@@ -1,0 +1,29 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.151' }
+version = mod_version
+group = 'games.gungames'
+base { archivesName = 'gungames' }
+sourceSets { dev { compileClasspath += main.output; runtimeClasspath += main.output } }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories { mavenCentral() }
+dependencies { compileOnly files('libs/e4mc-neoforge-6.2.3.jar', 'libs/nested/kaleido-config-0.3.3+1.3.2.jar')
+    runtimeOnly files('libs/e4mc-neoforge-6.2.3.jar')
+    implementation files('libs/tacz-neoforge-1.21.1-1.2.0-hotfix.jar', 'libs/battleroyale-0.5.7-neoforge-1.21.1.jar')
+    devImplementation files('libs/tacz-neoforge-1.21.1-1.2.0-hotfix.jar', 'libs/battleroyale-0.5.7-neoforge-1.21.1.jar') }
+processResources {
+    def props = [mod_version: project.mod_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+}
+neoForge {
+    version = neo_version
+    runs {
+        configureEach { systemProperty 'neoforge.enabledGameTestNamespaces', 'gungames'; logLevel = org.slf4j.event.Level.DEBUG }
+        server { server(); gameDirectory = file('run/server'); programArgument '--nogui' }
+        gameTestServer { type = 'gameTestServer'; gameDirectory = file('run/gametest') }
+        ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'].each { n ->
+            "client$n" { client(); gameDirectory = file("run/client$n"); programArguments.addAll '--username', n, '--width', '960', '--height', '540' }
+        }
+    }
+    addModdingDependenciesTo(sourceSets.dev)
+    mods { gungames { sourceSet sourceSets.main }; gungamesdev { sourceSet sourceSets.dev } }
+}

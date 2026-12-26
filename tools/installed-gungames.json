@@ -1,0 +1,65 @@
+{
+  "minPlayers": 2,
+  "voteSeconds": 20,
+  "spawnProtectionTicks": 20,
+  "toughness": 2.0,
+  "killCamTicks": 60,
+  "gunGameKillCamTicks": 40,
+  "revealEverySeconds": 8,
+  "revealTicks": 20,
+  "shotRevealTicks": 40,
+  "slideSpeed": 0.62,
+  "slideTicks": 14,
+  "slideCooldownTicks": 30,
+  "regenDelayTicks": 100,
+  "regenPerSecond": 2.0,
+  "tdmKills": 25,
+  "tdmMinutes": 8,
+  "tdmPickTicks": 40,
+  "gunGameGuns": 20,
+  "gunGameMaxSpecials": 2,
+  "gunGameMinutes": 15,
+  "duelRoundsToWin": 3,
+  "duelRoundSeconds": 90,
+  "duelGadgetChance": 0.4,
+  "brChests": 40,
+  "brStorm": [
+    {
+      "waitSeconds": 110,
+      "shrinkSeconds": 45,
+      "radius": 75.0,
+      "damagePerSecond": 1.0
+    },
+    {
+      "waitSeconds": 55,
+      "shrinkSeconds": 40,
+      "radius": 42.0,
+      "damagePerSecond": 1.5
+    },
+    {
+      "waitSeconds": 45,
+      "shrinkSeconds": 35,
+      "radius": 20.0,
+      "damagePerSecond": 2.5
+    },
+    {
+      "waitSeconds": 30,
+      "shrinkSeconds": 25,
+      "radius": 8.0,
+      "damagePerSecond": 4.0
+    },
+    {
+      "waitSeconds": 20,
+      "shrinkSeconds": 35,
+      "radius": 0.0,
+      "damagePerSecond": 6.0
+    }
+  ],
+  "comebackChance": 0.33333334,
+  "attachmentChance": 0.5,
+  "bannedGuns": [],
+  "bannedAttachments": [
+    "tacz:ammo_mod_he"
+  ],
+  "tierOverrides": {}
+}

@@ -1,0 +1,7 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-or-later"
+[[mods]]
+modId = "gungamesdev"
+version = "0.0.0"
+displayName = "Gun Games test harness"
