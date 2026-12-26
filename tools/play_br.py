@@ -137,8 +137,8 @@ def win():
     a("look 0 -20"); a("shoot 10"); time.sleep(.8); shot = a.state()["ammo"]; a("reload"); until(lambda: a.state()["reserve"] < v["reserve"], 12, "reload"); w = a.state()
     check("loot gun fires and reloads from its reserve", shot < v["ammo"] and w["ammo"] > shot and w["reserve"] < v["reserve"], v["ammo"], shot, w["ammo"], "reserve", v["reserve"], w["reserve"])
     hold(a, "Ammo"); a("press"); time.sleep(.4); hold_gun(a); check("ammo pack tops up the gun", a.state()["reserve"] > w["reserve"], w["reserve"], a.state()["reserve"])
-    hold_gun(a); got = open_chest(a, second["pos"]); check("chest opens with a gun in hand", True, got); take(a, got)
-    heals = next(n for n in ("Bandage", "Medkit") if any(n in i for i in a.state()["inv"])); gain = dict(Bandage=4, Medkit=16)[heals]
+    hold_gun(a); got = open_chest(a, second["pos"]); check("chest opens with a gun in hand", True, got); take(a, [i for i in got if "Bandage" in i or "Medkit" in i])
+    heals = next(n for n in ("Bandage", "Medkit") if any(n in i and int(i.split("=")[0]) < 9 for i in a.state()["inv"])); gain = dict(Bandage=4, Medkit=16)[heals]
     host("damage Alpha 12 minecraft:generic"); time.sleep(.5); hurt = a.state()["health"]; hold(a, heals); a("look 0 -60"); a("press " + dict(Bandage="28", Medkit="58")[heals]); time.sleep(3.4)
     check("healing item heals", a.state()["health"] == min(20, hurt + gain), heals, hurt, a.state()["health"])
     hold_gun(a); a("look 0 -40"); a("mouse 1 1"); time.sleep(.4); aimed = a.state()["aiming"]; a("mouse 1 0"); time.sleep(.4); check("right mouse aims and lets go", "gun" in a.state() and aimed and not a.state()["aiming"], a.state()["held"])

@@ -66,11 +66,20 @@ def site(folder):
 def push_site(folder, message):
     run("git", "add", "-A", cwd=folder); run("git", "commit", "-qm", message, cwd=folder); run("git", "push", "-q", cwd=folder)
 
+def upload(version, jar, notes):
+    """A release that was interrupted before its list went out is replaced: nobody has it yet."""
+    repo, tag = ("--repo", f"{pack.OWNER}/{pack.REPO}"), f"v{version}"
+    if subprocess.run(["gh", "release", "view", tag, *repo], capture_output=True).returncode == 0: run("gh", "release", "delete", tag, "--yes", "--cleanup-tag", *repo)
+    run("gh", "release", "create", tag, jar, "--title", version, "--notes", notes, "--target", run("git", "rev-parse", "HEAD"), *repo)
+
 def live(folder):
     """Waits until the page serves this list. GitHub keeps the old one for up to ten minutes."""
     want, end = (folder / "pack.toml").read_bytes(), time.time() + PAGE_WAIT
     print("waiting for the page", flush=True)
-    while urllib.request.urlopen(pack.SITE + "/pack.toml", timeout=30).read() != want:
+    def served():
+        try: return urllib.request.urlopen(pack.SITE + "/pack.toml", timeout=30).read()
+        except OSError: return None
+    while served() != want:
         if time.time() > end: sys.exit("the page still serves the old list")
         time.sleep(15)
 
@@ -109,7 +118,7 @@ def main():
         run("git", "add", "-A")
         if run("git", "status", "--porcelain"): run("git", "commit", "-qm", f"{a.version}: {', '.join(a.changes)}")
         run("git", "push", "-q", "origin", "HEAD:main")
-        run("gh", "release", "create", f"v{a.version}", jar, "--title", a.version, "--notes", "\n".join(f"- {c}" for c in a.changes), "--target", run("git", "rev-parse", "HEAD"), "--repo", f"{pack.OWNER}/{pack.REPO}")
+        upload(a.version, jar, "\n".join(f"- {c}" for c in a.changes))
         pack.write(s, a.version, jar, f"https://github.com/{pack.OWNER}/{pack.REPO}/releases/download/v{a.version}/{jar.name}"); pack.point(s, a.version)
         push_site(s, a.version); live(s); try_install(s)
         print("released", a.version, "- everyone gets it on their next launch")

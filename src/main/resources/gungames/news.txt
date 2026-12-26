@@ -1,1 +1,3 @@
-First test version
+Updates install by themselves
+Play from any network
+Tab shows everyone's delay

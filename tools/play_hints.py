@@ -98,7 +98,7 @@ def fps(g):
     quiet_, loud = (1000 * len(r) / sum(r) for r in (rates[QUIET], rates[""])); g.check("two hints cost under 0.8 milliseconds a frame", count_ == {QUIET: 0, "": 2} and min(rates[""]) > 150 and loud - quiet_ < .8, (rates[QUIET], rates[""], round(loud - quiet_, 3), list(count_.values()))); over(g, NAMES)
 def uncapped():
     """The viewer's frame cap comes off for the test and goes back on after it."""
-    f = ROOT / "run/clientAlpha/options.txt"; old = f.read_text(); f.write_text(re.sub(r"(?m)^enableVsync:.*$", "enableVsync:false", re.sub(r"(?m)^maxFps:.*$", "maxFps:260", old))); return lambda: f.write_text(old)
+    f = ROOT / "run/clientAlpha/options.txt"; old = f.read_text(); f.write_text(re.sub(r"(?m)^(enableVsync|maxFps):.*\n?", "", old).rstrip("\n") + "\nenableVsync:false\nmaxFps:260\n"); return lambda: f.write_text(old)
 if __name__ == "__main__":
     restore = uncapped() if sys.argv[1] == "fps" else lambda: None
     try: run(globals()[sys.argv[1]], list(NAMES), 25640, voteSeconds=20, killCamTicks=80, tdmPickTicks=20, comebackEarly=0, comebackLate=0, brStorm=STORM((6, 2, 75), (300, 5, 0)))

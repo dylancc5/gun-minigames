@@ -26,7 +26,7 @@ After that, turn Tailscale on and join from the server list. You can only reach 
 
 **If Tailscale doesn't work:** ask the host for the public address and paste it into **Direct Connection**. It is new every time.
 
-**Lag:** hold Tab to see everyone's delay. Under 80 ms feels like the same Wi-Fi. Above 100 ms, shooting straight out of a sprint takes noticeably longer. Use a cable or sit closer to the router, and close downloads.
+**Lag:** hold Tab to see everyone's delay. The higher it is, the longer a shot straight out of a sprint takes, and the further you have to aim ahead of a running player. If yours is high, use a cable or sit closer to the router, and stop downloads.
 
 ## Play
 

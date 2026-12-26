@@ -25,9 +25,18 @@ public final class Updater {
 
     public static void main(String[] args) throws Exception {
         Path jar = Path.of(URI.create(Updater.class.getProtectionDomain().getCodeSource().getLocation().toString()));
-        if (!new Updater(jar.getParent()).run(args[0])) {
+        if (!new Updater(jar.getParent()).start(args[0])) {
             System.err.println("The mods couldn't be downloaded. Check your internet connection and press Play again.");
             System.exit(1);
+        }
+    }
+
+    private boolean start(String url) throws IOException, InterruptedException {
+        try {
+            return run(url);
+        } catch (IOException e) {
+            System.err.println("The update stopped: " + e);
+            return isComplete();
         }
     }
 
