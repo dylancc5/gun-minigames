@@ -6,6 +6,7 @@ LIBS = ROOT / "libs"
 OWNER, REPO = "dylancc5", "gun-minigames"
 SITE = f"https://{OWNER}.github.io/{REPO}"
 VERSIONS = {"minecraft": "1.21.1", "neoforge": "21.1.268"}
+LWJGL = "3.3.3"
 MODRINTH, PACKWIZ = "https://cdn.modrinth.com/data/", "https://github.com/packwiz/"
 MODS = {
     "tacz": ("TaCZ", "tacz-neoforge-1.21.1-1.2.0-hotfix.jar", MODRINTH + "SzzJttH8/versions/tJiZL0He/",

@@ -22,7 +22,11 @@ def command(site):
     return 'PreLaunchCommand="' + COMMAND.format(site).replace('"', '\\"') + '"'
 
 def build_zip(out, site=pack.SITE):
-    components = [{"uid": "net.minecraft", "version": pack.VERSIONS["minecraft"], "important": True}, {"uid": "net.neoforged", "version": pack.VERSIONS["neoforge"]}]
+    component = lambda uid, version, **more: {"uid": uid, "version": version, "cachedVersion": version, **more}
+    components = [
+        component("org.lwjgl3", pack.LWJGL, cachedName="LWJGL 3", dependencyOnly=True),
+        component("net.minecraft", pack.VERSIONS["minecraft"], cachedName="Minecraft", important=True, cachedRequires=[{"uid": "org.lwjgl3", "suggests": pack.LWJGL}]),
+        component("net.neoforged", pack.VERSIONS["neoforge"], cachedName="NeoForge", cachedRequires=[{"uid": "net.minecraft", "equals": pack.VERSIONS["minecraft"]}])]
     config = ["[General]", "ConfigVersion=1.3", "InstanceType=OneSix", "name=Gun Minigames", "OverrideMemory=true", "MinMemAlloc=1024", "MaxMemAlloc=4096", "OverrideCommands=true", command(site), "WrapperCommand=", "PostExitCommand="]
     out.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as t, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
