@@ -45,7 +45,7 @@ def br(g):
     g.check("bandages from three chests make one stack", len(boxes) == 3 and len(stacks) == 1 and int(stacks[0].split(" x")[1]) >= 3, stacks)
     small, big = with_item("minecraft:prismarine_crystals"), with_item("minecraft:heart_of_the_sea")
     g.check("chests hold shields", len(small) >= 6 and len(big) >= 4, (len(small), len(big)))
-    g.host(f"clear {A}"); loot(g, A, small[0], "Small Shield"); loot(g, A, big[0], "Big Shield"); g.tp(A, BR, 120, 0)
+    hp = [health(g, A)]; g.host(f"clear {A}"); loot(g, A, small[0], "Small Shield"); hp.append(health(g, A)); loot(g, A, big[0], "Big Shield"); hp.append(health(g, A)); g.tp(A, BR, 120, 0); time.sleep(.5); hp.append(health(g, A)); g.log("health at start, small, big, deck", hp, small[0], big[0], g[A].state()["y"])
     where = {i.split("=")[1].split(" x")[0]: i.split("=")[0] for i in g[A].state()["inv"]}
     g[A]("look 0 0"); g[A]("slot " + where["Small Shield"]); time.sleep(.4); g[A]("press 28"); time.sleep(1.8); first = float(hud(g, A)[2])
     g[A]("slot " + where["Big Shield"]); time.sleep(.4); g[A]("press 58"); time.sleep(3.4); second = float(hud(g, A)[2]); g[A]("shot patch_shield")
@@ -100,6 +100,22 @@ def loot(g, n, pos, want):
     for s in until(lambda: g[n].state().get("slots"), 4, "chest"):
         if int(s.split("=")[0]) < 27 and want in s: g[n]("quickmove " + s.split("=")[0])
     g[n]("close"); time.sleep(.3)
+
+def glide(g):
+    """Five landings each: nobody may lose health by the time they stand still."""
+    lost, down = [], []
+    for _ in range(5):
+        g.menu(B, "br"); g.ready(*NAMES); until(lambda: g[A].state()["gliding"], 8, "glide")
+        ends = time.time() + 35; seen = {n: [] for n in NAMES}
+        while time.time() < ends:
+            for n in NAMES: v = g[n].state(); seen[n].append((round(v["x"], 1), round(v["y"], 1), round(v["z"], 1), v["health"], v["gliding"], v["ground"]))
+            if all(not s[-1][4] and s[-1][1] < 105 and s[-1][5] for s in seen.values()): break
+        time.sleep(1.5)
+        for n in NAMES:
+            v = g[n].state(); down.append(v["health"])
+            if v["health"] < 20: lost.append((n, v["health"], "now", (round(v["x"], 1), round(v["y"], 1), round(v["z"], 1)), "path", seen[n][-7:]))
+        g.host("games cancel"); until(lambda: g.in_lobby(NAMES), 12, "lobby"); time.sleep(.5)
+    g.check("nobody is hurt by landing", not lost, (down, lost))
 
 def gungame(g):
     x = STAGE
@@ -165,4 +181,4 @@ if __name__ == "__main__":
     installed = ROOT / "tools/installed-gungames.json"
     TUNE = {"version": None, **json.loads(installed.read_text()), "voteSeconds": 15, "comebackEarly": float(sys.argv[1] == "comeback"), "comebackLate": float(sys.argv[1] == "comeback")}
     if sys.argv[1] in ("gungame", "tdm", "duel"): TUNE |= {"duelRoundsToWin": 2, "bannedGuns": only(*RIFLES, *PISTOLS)}
-    run(dict(br=br, comeback=comeback, gungame=gungame, tdm=tdm, duel=duel)[sys.argv[1]], list(NAMES), 25616, **TUNE)
+    run(dict(br=br, glide=glide, comeback=comeback, gungame=gungame, tdm=tdm, duel=duel)[sys.argv[1]], list(NAMES), 25616, **TUNE)

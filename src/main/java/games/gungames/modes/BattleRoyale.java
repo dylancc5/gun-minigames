@@ -60,13 +60,14 @@ public final class BattleRoyale extends Match {
         int kills;
         float shield;
         long droppedAt, diedAt;
+        long landedAt = -1;
     }
 
     private static final int DROP_HEIGHT = 45;
     /** Steep enough that a player who never steers still lands on the island, or inside the safe area on a comeback. */
     private static final float DROP_PITCH = 60, COMEBACK_PITCH = 75;
     private static final double DROP_RING = 0.8, COMEBACK_RING = 0.5, GLIDE_SPEED = 0.4, STRAY = 40;
-    private static final int GLIDE_TICKS = 30 * 20;
+    private static final int GLIDE_TICKS = 30 * 20, SAFE_LANDING_TICKS = 60;
     /** Camp guards appear just after the sweep that clears what earlier matches left behind. */
     private static final int SWEEP = 60;
 
@@ -191,6 +192,7 @@ public final class BattleRoyale extends Match {
 
     private void land(ServerPlayer p, Fighter f) {
         f.state = State.ALIVE;
+        f.landedAt = tick;
         p.stopFallFlying();
         p.resetFallDistance();
         p.setDeltaMovement(Vec3.ZERO);
@@ -258,6 +260,8 @@ public final class BattleRoyale extends Match {
     // ---- death, comeback, winner ----
 
     @Override protected boolean canBeHurt(ServerPlayer victim) { return of(victim).state == State.ALIVE; }
+    /** The glider comes off at the first touch, which can be a treetop or the edge of a roof. */
+    @Override protected boolean fallsSafely(ServerPlayer p) { return of(p).landedAt >= 0 && tick - of(p).landedAt < SAFE_LANDING_TICKS; }
     @Override protected boolean canDropItems(ServerPlayer p) { return !isOver() && of(p).state == State.ALIVE; }
     @Override protected PlayerTeam team(ServerPlayer p) { return nameless; }
 

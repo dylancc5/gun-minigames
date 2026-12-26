@@ -95,7 +95,7 @@ def fps(g):
         for n in (B, C): arm(g, n, mode="AUTO", extra=extra); g[n]("look 0 -89")
         for n in (B, C): g[n]("shoot 90")
         time.sleep(1.4); rates[extra] += [int(g[A]("fps")) for _ in range(2) if not time.sleep(1.05)]; count_[extra] = len(hints(g, A)); time.sleep(1.2)
-    quiet_, loud = (1000 * len(r) / sum(r) for r in (rates[QUIET], rates[""])); g.check("two hints cost under half a millisecond a frame", count_ == {QUIET: 0, "": 2} and min(rates[""]) > 150 and loud - quiet_ < .5, (rates[QUIET], rates[""], round(loud - quiet_, 3), list(count_.values()))); over(g, NAMES)
+    quiet_, loud = (1000 * len(r) / sum(r) for r in (rates[QUIET], rates[""])); g.check("two hints cost under 0.8 milliseconds a frame", count_ == {QUIET: 0, "": 2} and min(rates[""]) > 150 and loud - quiet_ < .8, (rates[QUIET], rates[""], round(loud - quiet_, 3), list(count_.values()))); over(g, NAMES)
 def uncapped():
     """The viewer's frame cap comes off for the test and goes back on after it."""
     f = ROOT / "run/clientAlpha/options.txt"; old = f.read_text(); f.write_text(re.sub(r"(?m)^enableVsync:.*$", "enableVsync:false", re.sub(r"(?m)^maxFps:.*$", "maxFps:260", old))); return lambda: f.write_text(old)

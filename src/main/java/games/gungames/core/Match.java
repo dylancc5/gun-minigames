@@ -110,6 +110,7 @@ public abstract class Match {
     protected boolean allowsDamage(ServerPlayer victim, ServerPlayer attacker) { return true; }
     /** Checked for every kind of damage, including falls and the storm. */
     protected boolean canBeHurt(ServerPlayer victim) { return true; }
+    protected boolean fallsSafely(ServerPlayer p) { return false; }
     protected boolean canDropItems(ServerPlayer p) { return false; }
     /** The team this player is on; asked after every reset. */
     protected @Nullable PlayerTeam team(ServerPlayer p) { return null; }

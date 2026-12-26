@@ -252,7 +252,9 @@ public final class Hub {
         bus.addListener(Hub::onDamage);
         bus.addListener(Hub::onDamaged);
         bus.addListener((LivingFallEvent e) -> {
-            if (instance != null && e.getEntity() instanceof ServerPlayer) e.setDamageMultiplier(e.getDamageMultiplier() * instance.tuning.fallDamage);
+            if (instance == null || !(e.getEntity() instanceof ServerPlayer p)) return;
+            boolean safe = instance.matchOf(p).map(m -> m.fallsSafely(p)).orElse(false);
+            e.setDamageMultiplier(safe ? 0 : e.getDamageMultiplier() * instance.tuning.fallDamage);
         });
         bus.addListener((LivingEntityUseItemEvent.Finish e) -> {
             if (instance != null && e.getEntity() instanceof ServerPlayer p) instance.matchOf(p).ifPresent(m -> m.onConsume(p, e.getItem()));
