@@ -62,7 +62,7 @@ The shooting range is the gray booth in the lobby, or the target in the compass 
 | Change who you spectate | Left / right mouse |
 | Free camera while spectating | Shift |
 
-In both deathmatches and king of the hill, health doesn't come back by itself. Dead players leave a star for 10 seconds: touch it for full health and ammo.
+In both deathmatches and king of the hill, health doesn't come back by itself. Dead players leave a star for 10 seconds: touch it for full health, ammo and gadgets.
 
 In battle royale the blue bar above your hotbar is your shield. Small and Big Shields from chests fill it, and it blocks damage from players but not from the storm or falls.
 

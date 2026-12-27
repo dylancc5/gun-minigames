@@ -12,6 +12,7 @@ def play(g):
     lead = lambda i: NAMES[i % 4]
     def alive(): return [n for n in NAMES if (s := g[n].state()).get("mode") == "adventure" and s.get("held") != "Games"]
     hurt = g.kill
+    by_hand = lambda victim, by: g.host(f"damage {victim} 1000 minecraft:player_attack by {by}")
     before = entities(); used = []; arenas = collections.Counter()
     for i in range(20):
         mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "challenge")[i % 7]; n = len(g.matches())
@@ -33,7 +34,7 @@ def play(g):
                 for pair in arenas_now.values():
                     if len(pair) == 2: hurt(pair[1], pair[0])
             else:
-                for k, victim in enumerate(up[1:]): hurt(victim, up[0] if mode != "tdm" or k % 2 else up[-1])
+                for k, victim in enumerate(up[1:]): by_hand(victim, up[0]) if mode == "gungame" else hurt(victim, up[0] if mode != "tdm" or k % 2 else up[-1])
             time.sleep(.6)
         for log in g.matches()[n:]:
             if "arena" in log[0]: arenas[log[0]["arena"]] += 1

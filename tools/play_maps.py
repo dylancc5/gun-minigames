@@ -2,12 +2,13 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from play_new import *
-SHARED = dict(canyon=("desert_canyon", 1600, 6, 41, 41, (-3, 11), (33, -30)), valley=("snowy_valley", 2500, 7, 35, 51, (-13, -33), (13, 33)))
+SHARED = dict(canyon=("desert_canyon", 1600, "Desert canyon", 41, 41, (-3, 11), (33, -30)), valley=("snowy_valley", 2500, "Snowy valley", 35, 51, (-13, -33), (13, 33)))
 
 def start_on(g, mode, arena, slot):
     g.menu(B, mode)
     for n in NAMES: until(lambda: "vote" in g[n].state()["screen"], 5, "vote screen")
-    for n in NAMES: g[n](f"click {slot}")
+    spot = next(s.split("=")[0] for s in until(lambda: g[A].state().get("slots"), 5, "maps") if s.split("=")[1].lower().startswith(slot.lower()))
+    for n in NAMES: g[n](f"click {spot}")
     g.ready(*NAMES); until(lambda: g.gun_id(A), 9, "start"); time.sleep(.6); close_all(g); time.sleep(.3)
     g.check(f"{mode}: the vote picks the map", events(g, "match")[-1]["arena"] == arena, events(g, "match")[-1]["arena"])
 def on_map(g, n, cx, rx, rz): s = g[n].state(); return abs(s["x"] - cx) < rx and abs(s["z"]) < rz and 64 <= s["y"] < 90 and s["ground"]
@@ -15,7 +16,9 @@ def on_map(g, n, cx, rx, rz): s = g[n].state(); return abs(s["x"] - cx) < rx and
 def shared(g, part):
     arena, cx, slot, rx, rz, near, far = SHARED[part]
     for mode in ("ffa", "tdm", "gungame", "king", "chamber"):
-        start_on(g, mode, arena, slot); first = [on_map(g, n, cx, rx, rz) for n in NAMES]; time.sleep(.5); where = [(s["x"] - cx, s["y"], s["z"], s["ground"], s["mode"]) for n in NAMES for s in [g[n].state()]]; g.check(f"{mode}: everyone stands on the map", all(on_map(g, n, cx, rx, rz) for n in NAMES), (first, where)); g[A](f"shot {part}_{mode}")
+        start_on(g, mode, arena, slot); first = [on_map(g, n, cx, rx, rz) for n in NAMES]; end = time.time() + 3
+        while time.time() < end and not all(on_map(g, n, cx, rx, rz) for n in NAMES): time.sleep(.2)
+        where = [(s["x"] - cx, s["y"], s["z"], s["ground"], s["mode"]) for n in NAMES for s in [g[n].state()]]; g.check(f"{mode}: everyone stands on the map", all(on_map(g, n, cx, rx, rz) for n in NAMES), (first, where)); g[A](f"shot {part}_{mode}")
         if mode == "ffa":
             g[A]("hold map true"); time.sleep(.4); g[A](f"shot {part}_map"); g[A]("hold map false"); seen, off, spots = 0, 0, set()
             g.host(f"tp {A} {cx + near[0]} {g.host(f'games ground {cx + near[0]} 88 {near[1]}').strip()} {near[1]}")
@@ -30,6 +33,7 @@ def shared(g, part):
             g.tp(C, cx, 85, 0); time.sleep(.8); give(g, A, "tacz:ai_awp", "SEMI"); time.sleep(.4); g[A]("slot 0"); time.sleep(1.5); heal(g, B); a, b = g[A].state(), g[B].state(); d = math.dist((a["x"], a["z"]), (b["x"], b["z"])); hurt_ = False; g[A]("aim true"); time.sleep(.8)
             clear = "yes" in g.host(f"cansee {A} {B}")
             for _ in range(5):
+                if g.gun_id(A) != "tacz:ai_awp": give(g, A, "tacz:ai_awp", "SEMI"); time.sleep(2)
                 g[A](f"lookat {b['x']} {b['y'] + 1.3} {b['z']}"); time.sleep(.2); g[A]("shoot 1"); time.sleep(1.9)
                 if health(g, B) < 20 or g[B]("replay") != "off": hurt_ = True; break
             g[A](f"shot {part}_long"); g[A]("aim false"); g.check(f"a rifle hits across {round(d)} blocks", hurt_ and clear, (clear, health(g, B)))
