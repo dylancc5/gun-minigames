@@ -16,7 +16,7 @@ public final class Teams {
         PlayerTeam t = s.getScoreboard().addPlayerTeam(GunGames.ID + "_" + name);
         t.setColor(color);
         t.setAllowFriendlyFire(false);
-        t.setSeeFriendlyInvisibles(true);
+        t.setSeeFriendlyInvisibles(false);
         t.setNameTagVisibility(Team.Visibility.HIDE_FOR_OTHER_TEAMS);
         return t;
     }
@@ -24,6 +24,7 @@ public final class Teams {
     /** For modes without teams: nobody sees a name tag, everyone can hurt everyone. */
     public static PlayerTeam nameless(MinecraftServer s) {
         PlayerTeam t = s.getScoreboard().addPlayerTeam(GunGames.ID + "_solo");
+        t.setSeeFriendlyInvisibles(false);
         t.setNameTagVisibility(Team.Visibility.NEVER);
         return t;
     }

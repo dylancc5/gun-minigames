@@ -25,6 +25,7 @@ public final class PlayerReset {
         p.setForcedPose(null);
         p.stopFallFlying();
         p.setInvulnerable(false);
+        p.setInvisible(false);
         p.setGlowingTag(false);
         p.setHealth(p.getMaxHealth());
         p.setAbsorptionAmount(0);

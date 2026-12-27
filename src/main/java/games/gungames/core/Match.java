@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
@@ -296,11 +298,13 @@ public abstract class Match {
         p.connection.send(new ClientboundSetCarriedItemPacket(slot));
     }
 
-    /** Waiting to respawn: hovers above the arena, still able to use menus (spectators can't click them). */
+    /** Waiting to respawn: hovers unseen above the arena, still able to use menus (spectators can't click them). */
     protected final void bench(ServerPlayer p) {
         reset(p);
         benched.add(p.getUUID());
         p.setInvulnerable(true);
+        p.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, MobEffectInstance.INFINITE_DURATION, 0, false, false, false));
+        p.setInvisible(true);
         p.getAbilities().mayfly = true;
         p.getAbilities().flying = true;
         p.onUpdateAbilities();

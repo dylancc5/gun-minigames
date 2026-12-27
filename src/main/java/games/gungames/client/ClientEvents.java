@@ -48,6 +48,7 @@ public final class ClientEvents {
         if (ModList.get().isLoaded("e4mc")) PublicAddress.set(false);
         bus.addListener(LanScreen::init);
         bus.addListener(SlideInput::update);
+        FarMoves.register(bus);
         bus.addListener((RenderPlayerEvent.Pre e) -> { if (Replay.hides(e.getEntity())) e.setCanceled(true); });
         bus.addListener((RenderNameTagEvent e) -> { if (e.getEntity() instanceof Replay.Ghost) e.setCanRender(TriState.FALSE); });
         bus.addListener((CalculateDetachedCameraDistanceEvent e) -> { if (Replay.isPlaying()) e.setDistance(0); });

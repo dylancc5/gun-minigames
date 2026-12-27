@@ -41,6 +41,9 @@ final class ClientHarness {
     private static int sprintTicks;
     private static int jumpTicks;
     private static String track;
+    /** Every frame in which this player was really drawn, wherever the camera points. */
+    private static String watched;
+    private static final java.util.List<String> seen = new java.util.ArrayList<>();
     private static long pressed, fired;
 
     static void install() {
@@ -50,6 +53,11 @@ final class ClientHarness {
         });
         NeoForge.EVENT_BUS.addListener((com.tacz.guns.api.event.common.GunShootEvent e) -> { if (e.getLogicalSide().isClient() && e.getShooter() == Minecraft.getInstance().player && fired == 0) fired = System.nanoTime(); });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ClientTickEvent.Post e) -> tick(Minecraft.getInstance()));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) -> {
+            if (watched == null || !e.getEntity().getScoreboardName().equals(watched) || e.getEntity().getId() < 0 || e.getEntity().isInvisibleTo(Minecraft.getInstance().player)) return;
+            var at = e.getEntity().getPosition(e.getPartialTick());
+            seen.add(String.format(java.util.Locale.ROOT, "%d %.2f %.2f %.2f", System.currentTimeMillis(), at.x, at.y, at.z));
+        });
     }
 
     private static void tick(Minecraft mc) {
@@ -71,6 +79,7 @@ final class ClientHarness {
         LocalPlayer me = mc.player;
         if (me == null) return;
         if (track != null) aimAt(mc, track);
+        if (watched != null) for (Player p : mc.level.players()) if (p.getScoreboardName().equals(watched)) p.noCulling = true;
         if (shootTicks > 0) {
             com.tacz.guns.client.gameplay.LocalPlayerSprint.stopSprint = true;
             shootTicks--;
@@ -168,6 +177,12 @@ final class ClientHarness {
                 case "use" -> mc.options.keyUse;
                 default -> throw new IllegalArgumentException(rest);
             }).getKey());
+            case "watch" -> {
+                watched = rest.isEmpty() ? null : rest;
+                String frames = String.join(";", seen);
+                seen.clear();
+                return frames;
+            }
             case "see" -> {
                 StringBuilder out = new StringBuilder();
                 for (Player p : mc.level.players()) {
