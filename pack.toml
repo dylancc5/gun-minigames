@@ -1,11 +1,11 @@
 name = "Gun Minigames"
-version = "0.7.0"
+version = "0.7.1"
 pack-format = "packwiz:1.1.0"
 
 [index]
-file = "index-0.7.0.toml"
+file = "index-0.7.1.toml"
 hash-format = "sha256"
-hash = "52b82271c9bdb42d1f9362ffa07e06fa7f45a3e80576113e6981bfbbcf979715"
+hash = "d4338a93de323e03f8f038342333bf8ea3e0d150fb033cc2c8d49d95cc5f139d"
 
 [versions]
 minecraft = "1.21.1"
