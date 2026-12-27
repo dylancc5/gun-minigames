@@ -124,6 +124,16 @@ public final class GunRoller {
         return stack;
     }
 
+    /** This gun with this one attachment. */
+    public ItemStack build(ResourceLocation gun, ResourceLocation attachment) {
+        GunData data = TimelessAPI.getCommonGunIndex(gun).orElseThrow().getGunData();
+        ItemStack stack = GunItemBuilder.create().setId(gun).setFireMode(data.getFireModeSet().getFirst()).build(registries), extra = AttachmentItemBuilder.create().setId(attachment).build();
+        if (!IGun.getIGunOrNull(stack).allowAttachment(stack, extra)) throw new IllegalArgumentException(attachment + " doesn't fit " + gun);
+        IGun.getIGunOrNull(stack).installAttachment(registries, stack, extra);
+        refill(stack);
+        return stack;
+    }
+
     /** Full magazine plus {@code spareMags} built into the gun, so no loose ammo is needed. */
     public ItemStack withReserve(ItemStack gun, int spareMags) {
         IGun api = IGun.getIGunOrNull(gun);

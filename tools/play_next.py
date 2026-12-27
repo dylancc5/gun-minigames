@@ -32,13 +32,13 @@ def die(g, victim, by, row=None):
 
 def vote(g):
     seen = {}
-    for mode, want in (("ffa", 5), ("tdm", 5), ("king", 5), ("br", 5), ("gungame", 4), ("chamber", 4)):
+    for mode, want in (("ffa", 5), ("tdm", 5), ("king", 5), ("br", 5), ("tags", 5), ("gungame", 4), ("chamber", 4), ("blackout", 4)):
         for i in range(4 if want == 4 else 2):
             g.menu(B, mode); until(lambda: all(in_vote(g, n) for n in NAMES), 5, "vote"); offered = twists(g, A); seen.setdefault(mode, []).append(offered)
             if i == 0: g[A]("shot vote_" + mode)
             g.host("games cancel"); time.sleep(.4)
         g.check(f"{mode}: no twist and {want - 1} others", all(len(set(o)) == want and o[0] == "No twist" for o in seen[mode]), seen[mode])
-    odd = {t for m in ("gungame", "chamber") for o in seen[m] for t in o} & {"Explosives only", "Melee only"}; g.check("the new twists stay out of gun game and one in the chamber", not odd, odd)
+    odd = {t for m in ("gungame", "chamber", "blackout") for o in seen[m] for t in o} & {"Explosives only", "Melee only"}; g.check("the new twists stay out of gun game, one in the chamber and blackout", not odd, odd)
     g.menu(B, "ffa"); until(lambda: all(in_vote(g, n) for n in NAMES), 5, "vote"); g[C]("click 26"); g[A]("close"); time.sleep(.4); ready = lambda: next(s for s in g[B].state()["slots"] if s.startswith("22="))
     g.check("both screens are closed", not in_vote(g, A) and not in_vote(g, C)); g[A]("use"); g[C]("use"); until(lambda: in_vote(g, A) and in_vote(g, C), 3, "the compass reopens the vote"); g.check("the compass reopens the vote", True)
     g[A](f"click {READY}"); g[B](f"click {READY}"); time.sleep(.6); g.check("sitting out is undone: the vote waits for them", in_vote(g, B) and len(events(g, "match")) == 0); g[C](f"click {READY}"); until(lambda: events(g, "match"), 3, "start")

@@ -31,13 +31,13 @@ public final class LobbyMap implements GameMap {
             List.of(new Spot(0.5, Y, -0.5, 180), new Spot(-1.5, Y, 0.5, 180), new Spot(2.5, Y, 0.5, 180), new Spot(-3.5, Y, -0.5, 180), new Spot(4.5, Y, -0.5, 180)));
 
     @Override public Arena arena() { return arena; }
-    @Override public int version() { return 7; }
+    @Override public int version() { return 8; }
 
     public static final BlockPos TODAY = new BlockPos(8, Y + 3, 10), ALL_TIME = new BlockPos(9, Y + 3, 10), NEWS = new BlockPos(-9, Y + 4, 10);
 
     public boolean isRangeDoor(BlockPos p) { return Math.abs(p.getX() - 12) <= 1 && p.getZ() >= 10 && p.getZ() <= 11 && p.getY() >= Y && p.getY() <= Y + 3; }
 
-    private static int buttonX(Mode m) { return -12 + m.ordinal() * 4; }
+    private static int buttonX(Mode m) { return -12 + m.ordinal() * 3; }
 
     /** The mode whose panel, sign or button is at this position. */
     public @Nullable Mode modeAt(BlockPos pos) {
@@ -55,6 +55,8 @@ public final class LobbyMap implements GameMap {
             case GUN_GAME -> new Station(Blocks.YELLOW_CONCRETE, Blocks.YELLOW_TERRACOTTA, Blocks.GOLD_BLOCK, "GUN", "GAME");
             case KING_OF_THE_HILL -> new Station(Blocks.LIGHT_BLUE_CONCRETE, Blocks.CYAN_TERRACOTTA, Blocks.DIAMOND_BLOCK, "KING OF", "THE HILL");
             case ONE_IN_THE_CHAMBER -> new Station(Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA, Blocks.IRON_BLOCK, "ONE IN THE", "CHAMBER");
+            case KILL_TAGS -> new Station(Blocks.PINK_CONCRETE, Blocks.PINK_TERRACOTTA, Blocks.CHERRY_PLANKS, "KILL", "TAGS");
+            case BLACKOUT -> new Station(Blocks.BLACK_CONCRETE, Blocks.BLACK_TERRACOTTA, Blocks.OBSIDIAN, "BLACKOUT", "");
             case CHALLENGE -> new Station(Blocks.LIME_CONCRETE, Blocks.GREEN_TERRACOTTA, Blocks.EMERALD_BLOCK, "1v1", "CHALLENGE");
         };
     }
@@ -97,13 +99,13 @@ public final class LobbyMap implements GameMap {
 
     private void canopy(Brush b) {
         b.fill(-W + 1, 0, -R + 1, W - 1, 3, Z - 1, Blocks.POLISHED_DEEPSLATE);
-        for (int x = -10; x <= 10; x += 4) {
+        for (int x : new int[]{-W + 1, W - 1}) {
             b.fill(x, 0, Z, x, 3, Z + 1, Blocks.STRIPPED_DARK_OAK_LOG);
             b.fill(x, 0, Z + 2, x, 0, Z + 2, Blocks.POLISHED_BLACKSTONE_WALL);
             b.set(x, 1, Z + 2, States.LANTERN);
         }
         for (int x = -W + 1; x < W; x++) {
-            if (Math.floorMod(x, 4) != 0) b.set(x, 4, Z + 1, Blocks.DARK_OAK_PLANKS);
+            if (Math.floorMod(x, 3) != 0) b.set(x, 4, Z + 1, Blocks.DARK_OAK_PLANKS);
             b.set(x, 4, Z + 2, States.stair(Blocks.DARK_OAK_STAIRS, NORTH));
             b.set(x, 5, Z + 1, States.leaves(Noise.at(x, 0, 0, 3) < 0.3 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES));
         }

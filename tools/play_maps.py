@@ -2,7 +2,8 @@
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from play_new import *
-SHARED = dict(canyon=("desert_canyon", 1600, "Desert canyon", 41, 41, (-3, 11), (33, -30)), valley=("snowy_valley", 2500, "Snowy valley", 35, 51, (-13, -33), (13, 33)))
+SHARED = dict(canyon=("desert_canyon", 1600, "Desert canyon", 41, 41, (-3, 11), (33, -30)), valley=("snowy_valley", 2500, "Snowy valley", 35, 51, (-13, -33), (13, 33)),
+              airfield=("airfield", 3500, "Airfield", 37, 51, (30, -44), (-28, 46)), terraces=("rice_terraces", 4000, "Rice terraces", 43, 43, (-30, -30), (30, 30)))
 
 def start_on(g, mode, arena, slot):
     g.menu(B, mode)
@@ -15,7 +16,7 @@ def on_map(g, n, cx, rx, rz): s = g[n].state(); return abs(s["x"] - cx) < rx and
 
 def shared(g, part):
     arena, cx, slot, rx, rz, near, far = SHARED[part]
-    for mode in ("ffa", "tdm", "gungame", "king", "chamber"):
+    for mode in ("ffa", "tdm", "gungame", "king", "chamber", "tags"):
         start_on(g, mode, arena, slot); first = [on_map(g, n, cx, rx, rz) for n in NAMES]; end = time.time() + 3
         while time.time() < end and not all(on_map(g, n, cx, rx, rz) for n in NAMES): time.sleep(.2)
         where = [(s["x"] - cx, s["y"], s["z"], s["ground"], s["mode"]) for n in NAMES for s in [g[n].state()]]; g.check(f"{mode}: everyone stands on the map", all(on_map(g, n, cx, rx, rz) for n in NAMES), (first, where)); g[A](f"shot {part}_{mode}")
@@ -40,6 +41,8 @@ def shared(g, part):
         over(g, NAMES)
 def canyon(g): shared(g, "canyon")
 def valley(g): shared(g, "valley")
+def airfield(g): shared(g, "airfield")
+def terraces(g): shared(g, "terraces")
 
 def duels(g):
     seen = {}

@@ -36,7 +36,7 @@ public final class OneInTheChamber extends SoloMode {
     @Override protected int minutes() { return tuning.chamberMinutes; }
     @Override protected List<Loadout> offered(ServerPlayer p) { return loadout; }
     @Override protected float toughness(ServerPlayer victim) { return FRAGILE; }
-    @Override protected boolean dropsStars() { return false; }
+    @Override protected void drop(ServerPlayer dead) { }
     @Override protected boolean allowsMelee() { return false; }
     @Override protected void sendBack(Kill k) { respawn(k, tuning.gunGameKillCamTicks, 1); }
 

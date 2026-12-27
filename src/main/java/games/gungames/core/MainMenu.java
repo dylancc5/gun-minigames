@@ -13,7 +13,7 @@ public final class MainMenu extends Menu {
     }
 
     @Override protected void draw(ServerPlayer viewer, Canvas c) {
-        int slot = 10;
+        int slot = 9;
         for (Mode m : Mode.values()) {
             c.put(slot++, icon(m.icon, m.title, m.blurb), p -> {
                 p.closeContainer();

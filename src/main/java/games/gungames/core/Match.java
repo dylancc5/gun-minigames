@@ -126,6 +126,9 @@ public abstract class Match {
     protected float headshotCap() { return Float.MAX_VALUE; }
     /** How much of a hit from a player something other than health takes. */
     protected float absorb(ServerPlayer victim, float damage) { return 0; }
+    protected void onShot(ServerPlayer p) { }
+    /** A thrown flare landed. */
+    protected void onFlare(Vec3 at) { }
     /** The player finished eating or drinking. */
     protected void onConsume(ServerPlayer p, ItemStack used) { }
     /** Shown under the player list while Tab is held. */
@@ -202,6 +205,7 @@ public abstract class Match {
     final void shot(ServerPlayer p, String gun, List<String> attachments) {
         log.shot(gun);
         hub.recorder.mark(p, Recorder.FIRED);
+        onShot(p);
         if (attachments.stream().anyMatch(a -> a.contains("silencer"))) return;
         shotAt.put(p.getUUID(), tick);
         for (ServerPlayer v : players()) {
@@ -230,6 +234,8 @@ public abstract class Match {
 
     /** Fighting a guard gives a player away like a loud shot does. */
     final void expose(ServerPlayer p) { shotAt.put(p.getUUID(), tick); }
+
+    public final void flareLanded(Vec3 at) { if (!over) onFlare(at); }
 
     final void hurt(ServerPlayer victim, @Nullable ServerPlayer by) {
         if (by != null && by != victim) {

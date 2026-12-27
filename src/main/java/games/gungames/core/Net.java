@@ -1,6 +1,7 @@
 package games.gungames.core;
 
 import games.gungames.GunGames;
+import games.gungames.client.Darkness;
 import games.gungames.client.FollowCamera;
 import games.gungames.client.Hud;
 import games.gungames.client.Minimap;
@@ -22,13 +23,20 @@ import java.util.Optional;
 
 /** Every message between server and client. Bump VERSION on any change, so mismatched copies are refused at join. */
 public final class Net {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
 
     public record Banner(Component title, Component subtitle, int stay) implements CustomPacketPayload {
         static final Type<Banner> TYPE = named("banner");
         static final StreamCodec<RegistryFriendlyByteBuf, Banner> CODEC = StreamCodec.composite(ComponentSerialization.TRUSTED_STREAM_CODEC, Banner::title,
                 ComponentSerialization.TRUSTED_STREAM_CODEC, Banner::subtitle, ByteBufCodecs.VAR_INT, Banner::stay, Banner::new);
         @Override public Type<Banner> type() { return TYPE; }
+    }
+
+    /** Whether everything without a light of its own is pitch black. */
+    public record Dark(boolean on) implements CustomPacketPayload {
+        static final Type<Dark> TYPE = named("dark");
+        static final StreamCodec<RegistryFriendlyByteBuf, Dark> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, Dark::on, Dark::new);
+        @Override public Type<Dark> type() { return TYPE; }
     }
 
     public enum View { OFF, KILL_CAM, SPECTATE, FREE }
@@ -125,6 +133,7 @@ public final class Net {
         e.registrar(VERSION)
                 .playToClient(FogPayload.TYPE, FogPayload.CODEC, (p, ctx) -> FogPayload.active = p.on())
                 .playToClient(Banner.TYPE, Banner.CODEC, (p, ctx) -> Hud.show(p))
+                .playToClient(Dark.TYPE, Dark.CODEC, (p, ctx) -> Darkness.set(p.on()))
                 .playToClient(Camera.TYPE, Camera.CODEC, (p, ctx) -> FollowCamera.set(p))
                 .playToClient(Replay.TYPE, Replay.CODEC, (p, ctx) -> games.gungames.client.Replay.start(p))
                 .playToClient(MapPicture.TYPE, MapPicture.CODEC, (p, ctx) -> Minimap.receive(p))

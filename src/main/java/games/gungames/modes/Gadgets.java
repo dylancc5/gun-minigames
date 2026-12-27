@@ -133,6 +133,10 @@ public final class Gadgets {
     public static void register(IEventBus bus) {
         bus.addListener((ProjectileImpactEvent e) -> {
             if (Hub.get() != null && e.getProjectile() instanceof Snowball s && s.level() instanceof ServerLevel level) {
+                if (s.getItem().is(Items.GLOWSTONE_DUST)) {
+                    if (s.getOwner() instanceof ServerPlayer p) Hub.get().matchOf(p).ifPresent(m -> m.flareLanded(e.getRayTraceResult().getLocation()));
+                    return;
+                }
                 SMOKES.add(new Smoke(level, e.getRayTraceResult().getLocation()));
                 level.playSound(null, s.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.5f, 0.7f);
             }

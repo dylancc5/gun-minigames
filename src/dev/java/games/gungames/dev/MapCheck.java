@@ -519,6 +519,10 @@ final class MapCheck {
     }
 
     private void checkLight(BitSet main) {
+        if (map.isDark()) {
+            report(IntStream.range(0, states.length).allMatch(i -> states[i].getLightEmission() == 0), "no light at all", "");
+            return;
+        }
         int source = IntStream.range(0, states.length).filter(i -> states[i].getLightEmission() == 15).findFirst().orElse(-1);
         if (source < 0 || light(source) != 15) report(false, "light engine settled", source < 0 ? "no lamp" : "lamp reads " + light(source));
         int[] histogram = new int[16];

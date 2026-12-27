@@ -15,7 +15,7 @@ def play(g):
     by_hand = lambda victim, by: g.host(f"damage {victim} 1000 minecraft:player_attack by {by}")
     before = entities(); used = []; arenas = collections.Counter()
     for i in range(20):
-        mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "challenge")[i % 7]; n = len(g.matches())
+        mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "tags", "blackout", "challenge")[i % 9]; n = len(g.matches())
         if mode == "challenge":
             for one, two in (NAMES[:2], NAMES[2:4]):
                 g.menu(one, mode); slots = until(lambda: "Challenge" in g[one].state()["screen"] and g[one].state().get("slots"), 5, "picker")
@@ -35,6 +35,7 @@ def play(g):
                     if len(pair) == 2: hurt(pair[1], pair[0])
             else:
                 for k, victim in enumerate(up[1:]): by_hand(victim, up[0]) if mode == "gungame" else hurt(victim, up[0] if mode != "tdm" or k % 2 else up[-1])
+            if mode == "tags" and up: time.sleep(.3); g.host(f"execute at @e[type=item,limit=1] run tp {up[0]} ~ ~ ~")
             time.sleep(.6)
         for log in g.matches()[n:]:
             if "arena" in log[0]: arenas[log[0]["arena"]] += 1
@@ -46,4 +47,4 @@ def play(g):
     g.log("arenas used", dict(arenas)); g.log("tick time", g.host("tick query"))
 
 if __name__ == "__main__":
-    run(play, NAMES, 25614, voteSeconds=20, tdmKills=6, tdmMinutes=1, soloKills=4, soloMinutes=1, kingMinutes=1, chamberKills=6, chamberMinutes=1, gunGameGuns=1, bannedGuns=only(*RIFLES, *PISTOLS), duelRoundsToWin=1, comebackEarly=0.0, comebackLate=0.0, brStorm=STORM)
+    run(play, NAMES, 25614, voteSeconds=20, tdmKills=6, tdmMinutes=1, soloKills=4, soloMinutes=1, kingMinutes=1, chamberKills=6, chamberMinutes=1, tagGoal=5, tagMinutes=1, blackoutKills=6, blackoutMinutes=1, gunGameGuns=1, bannedGuns=only(*RIFLES, *PISTOLS), duelRoundsToWin=1, comebackEarly=0.0, comebackLate=0.0, brStorm=STORM)

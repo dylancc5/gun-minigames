@@ -45,6 +45,7 @@ public enum Twist {
         return switch (mode) {
             case GUN_GAME -> gunTypes.isEmpty() && this != MELEE_ONLY;
             case ONE_IN_THE_CHAMBER -> this != HEADSHOTS_ONLY && this != VAMPIRE && this != PISTOLS_ONLY && !hasFixedArms();
+            case BLACKOUT -> gunTypes.isEmpty() && this != MELEE_ONLY;
             default -> true;
         };
     }

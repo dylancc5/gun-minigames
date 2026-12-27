@@ -37,7 +37,7 @@ abstract class Deathmatch extends Match {
     protected final Map<UUID, Integer> kills = new HashMap<>();
     private final Map<UUID, Integer> picks = new HashMap<>();
     private final LoadoutMenu menu = new LoadoutMenu();
-    private final Stars stars = new Stars(hub, log, this::refill);
+    protected final Pickups pickups = new Pickups(this::onPickup);
     /** The gadget each player spawned with; a pick made since then only counts from the next respawn. */
     private final Map<UUID, ItemStack> carried = new HashMap<>();
 
@@ -78,7 +78,8 @@ abstract class Deathmatch extends Match {
     private int pick(ServerPlayer p) { return picks.get(p.getUUID()) % offered(p).size(); }
     private Loadout loadout(ServerPlayer p) { return offered(p).get(pick(p)); }
 
-    private void refill(ServerPlayer p) {
+    protected final void refill(ServerPlayer p) {
+        p.setHealth(p.getMaxHealth());
         GunRoller.refillAll(p);
         Gadgets.refill(p, carried.get(p.getUUID()), GADGET_SLOT);
     }
@@ -114,7 +115,7 @@ abstract class Deathmatch extends Match {
     /** Kill cam, then a moment to pick a loadout, then back in. */
     protected final void respawn(Kill k, int camTicks, int pickTicks) {
         ServerPlayer v = k.victim();
-        if (dropsStars()) stars.drop(v, tick);
+        drop(v);
         bench(v);
         killCam(k, camTicks, () -> {
             title(List.of(v), Component.empty(), Component.literal("Respawning"), Math.max(1, pickTicks - 10));
@@ -123,18 +124,24 @@ abstract class Deathmatch extends Match {
         });
     }
 
-    protected boolean dropsStars() { return true; }
+    /** What a dead player leaves behind. */
+    protected void drop(ServerPlayer dead) { pickups.drop(dead, new ItemStack(Items.NETHER_STAR), tick + tuning.starSeconds * 20L); }
+
+    protected void onPickup(ServerPlayer p, ItemStack star) {
+        log.event("star", tick, Map.of("player", p.getScoreboardName(), "healed", p.getMaxHealth() - p.getHealth()));
+        refill(p);
+    }
 
     @Override protected boolean reveals() { return true; }
 
     @Override protected void onTick() {
-        stars.tick(tick, players().stream().filter(this::isFighting).toList());
-        if (tick >= minutes() * 60L * 20) timeUp();
+        pickups.tick(tick, players().stream().filter(this::isFighting).toList());
+        if (!isOver() && tick >= minutes() * 60L * 20) timeUp();
     }
 
     @Override protected void onCleanup() {
         menu.closeAll();
-        stars.clear();
+        pickups.clear();
     }
 
     protected final Component clock() {

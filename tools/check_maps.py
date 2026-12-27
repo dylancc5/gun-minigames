@@ -14,7 +14,7 @@ try:
     srv.wait()
     log = srv.log.read_text(errors="replace")
     if "unexpected exception" in log: sys.exit(log[log.index("unexpected exception"):][:1500])
-    for x, r in {0: 16, 1000: 32, 1200: 32, 1400: 32, 1600: 58, 1800: 52, 2500: 68, 2250: 32, 2350: 32, 2000: 16, 2100: 16, 3000: 104}.items(): srv(f"forceload add {x - r} {-r} {x + r} {r}")
+    for x, r in {0: 16, 1000: 32, 1200: 32, 1400: 32, 1600: 58, 1800: 52, 2500: 68, 3500: 82, 4000: 80, 4400: 24, 2250: 32, 2350: 32, 2000: 16, 2100: 16, 3000: 104}.items(): srv(f"forceload add {x - r} {-r} {x + r} {r}")
     light = [None]
     def settled():
         light.append(re.findall(r"block light .*", srv("games check", 200)))

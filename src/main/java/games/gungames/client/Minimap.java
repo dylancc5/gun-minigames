@@ -67,7 +67,7 @@ public final class Minimap {
 
     /** For the test harness: what is known about players and where the map is centered. */
     public static String describe() {
-        if (data == null) return "off";
+        if (data == null || Darkness.isOn()) return "off";
         StringBuilder out = new StringBuilder((indoors ? "indoors" : "outdoors") + "|" + (Keys.MAP.isDown() ? "full" : "round") + "|" + (data.marks().storm() == null ? "" : "storm") + "|");
         for (Blip b : blips()) out.append(b.kind()).append(' ').append(Math.round(b.x())).append(' ').append(Math.round(b.z())).append(';');
         return out.append('|').append(scanMicros).toString();
@@ -130,7 +130,7 @@ public final class Minimap {
 
     static void draw(GuiGraphics g, DeltaTracker time) {
         Minecraft mc = Minecraft.getInstance();
-        if (data == null || near == null || mc.options.hideGui || mc.getDebugOverlay().showDebugScreen()) return;
+        if (data == null || near == null || mc.options.hideGui || Darkness.isOn() || mc.getDebugOverlay().showDebugScreen()) return;
         g.flush();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();

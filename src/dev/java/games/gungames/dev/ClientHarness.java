@@ -232,6 +232,8 @@ final class ClientHarness {
             case "respawn" -> me.respawn();
             case "disconnect" -> { mc.level.disconnect(); mc.disconnect(); mc.setScreen(new TitleScreen()); }
             case "shot" -> Screenshot.grab(mc.gameDirectory, rest + ".png", mc.getMainRenderTarget(), c -> { });
+            case "dark" -> games.gungames.client.Darkness.set(Boolean.parseBoolean(rest));
+            case "gamma" -> mc.options.gamma().set(Double.parseDouble(rest));
             case "quit" -> mc.stop();
             case "width" -> { return "" + mc.font.width(rest); }
             case "translate" -> { return net.minecraft.client.resources.language.I18n.get(rest); }

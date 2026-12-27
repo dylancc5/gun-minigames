@@ -69,6 +69,15 @@ public final class Tuning {
     public int chamberMinutes = 5;
     /** How long an empty gun waits for its next bullet. */
     public int chamberBulletSeconds = 7;
+    /** Tags to hold at once in kill tags. */
+    public int tagGoal = 10;
+    public int tagMinutes = 5;
+    public int blackoutKills = 15;
+    public int blackoutMinutes = 5;
+    /** How long the thermal scope runs, and how long an empty one takes to recharge while lowered. */
+    public int scopeSeconds = 7;
+    public int scopeRechargeSeconds = 5;
+    public int flareSeconds = 8;
     public int gunGameGuns = 20;
     public int gunGameMaxSpecials = 2;
     public int gunGameMinutes = 15;

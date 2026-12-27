@@ -40,6 +40,8 @@ Right-click the compass to pick a mode. Everyone votes on the map and an optiona
 | Gun game | Every kill gives you the next gun and full health. After 20 guns, finish with a knife kill. Outlines work as in team deathmatch. |
 | King of the hill | A second alone inside the ring is a point; with two players in it nobody scores. The ring moves every minute. First to 60, or the most after 5 minutes. |
 | One in the chamber | One bullet and nothing else. Any hit kills. A kill gives you a bullet at once; an empty gun gets one after 7 seconds. First to 15, or the most after 5 minutes. |
+| Kill tags | Everyone for themselves. The dead drop a tag, and anyone can take it: it gives you full health, ammo and gadgets. Die and you drop all of yours. First to hold 10, or the most after 5 minutes. |
+| Blackout | Everyone for themselves in a pitch-black hall, all with the same rifle. Its scope shows bodies glowing. It runs for 7 seconds, then recharges while lowered; the green bar shows what is left. Firing lights you up. You have one flare. A kill gives you full health and ammo. First to 15, or the most after 5 minutes. |
 | 1v1 challenge | Pick any opponent, and a twist if you like. |
 
 In team deathmatch, free for all and king of the hill, the dead leave a star. It gives you full health, ammo and gadgets.

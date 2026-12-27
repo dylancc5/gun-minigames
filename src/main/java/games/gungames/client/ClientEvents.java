@@ -38,6 +38,7 @@ public final class ClientEvents {
         });
         bus.addListener((ClientTickEvent.Pre e) -> FollowCamera.beforeKeys(Minecraft.getInstance()));
         bus.addListener((ClientTickEvent.Post e) -> {
+            Darkness.tick(Minecraft.getInstance());
             AimSync.tick(Minecraft.getInstance().player);
             Hud.tick();
             Replay.tick();
@@ -49,6 +50,7 @@ public final class ClientEvents {
         bus.addListener(LanScreen::init);
         bus.addListener(SlideInput::update);
         FarMoves.register(bus);
+        Darkness.register(bus);
         bus.addListener((RenderPlayerEvent.Pre e) -> { if (Replay.hides(e.getEntity())) e.setCanceled(true); });
         bus.addListener((RenderNameTagEvent e) -> { if (e.getEntity() instanceof Replay.Ghost) e.setCanRender(TriState.FALSE); });
         bus.addListener((CalculateDetachedCameraDistanceEvent e) -> { if (Replay.isPlaying()) e.setDistance(0); });
@@ -72,6 +74,7 @@ public final class ClientEvents {
         });
         bus.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> {
             FogPayload.active = false;
+            Darkness.set(false);
             Hud.clear();
             FollowCamera.clear();
             SlideInput.clear();

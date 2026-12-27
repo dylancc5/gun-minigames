@@ -141,7 +141,7 @@ final class Vote extends Menu {
             cancel();
         } else if (everyoneReady || ticksLeft <= 0) {
             closeAll();
-            hub.voteFinished(new Match.Setup(mode, winner(), twist(), Conditions.roll(rng),
+            hub.voteFinished(new Match.Setup(mode, winner(), twist(), mode == Mode.BLACKOUT ? Conditions.DAY : Conditions.roll(rng),
                     List.copyOf(voters.values()), rng.nextLong(), new Match.Choices(Map.copyOf(sides), sharedGun(), guards)));
         }
     }
