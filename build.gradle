@@ -2,13 +2,20 @@ plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.151' }
 version = mod_version
 group = 'games.gungames'
 base { archivesName = 'gungames' }
-sourceSets { dev { compileClasspath += main.output; runtimeClasspath += main.output } }
+sourceSets { dev { compileClasspath += main.output; runtimeClasspath += main.output }; quiet }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories { mavenCentral() }
-dependencies { compileOnly files('libs/e4mc-neoforge-6.2.3.jar', 'libs/nested/kaleido-config-0.3.3+1.3.2.jar')
+dependencies { quietCompileOnly 'org.ow2.asm:asm:9.9.1'
+    compileOnly files('libs/e4mc-neoforge-6.2.3.jar', 'libs/nested/kaleido-config-0.3.3+1.3.2.jar')
     runtimeOnly files('libs/e4mc-neoforge-6.2.3.jar')
     implementation files('libs/tacz-neoforge-1.21.1-1.2.0-hotfix.jar', 'libs/battleroyale-0.5.7-neoforge-1.21.1.jar')
     devImplementation files('libs/tacz-neoforge-1.21.1-1.2.0-hotfix.jar', 'libs/battleroyale-0.5.7-neoforge-1.21.1.jar') }
+tasks.register('quietJar', Jar) {
+    archiveClassifier = 'quiet'
+    destinationDirectory = layout.buildDirectory.dir('quiet')
+    from sourceSets.quiet.output
+    manifest.attributes 'Premain-Class': 'games.gungames.quiet.QuietWindows'
+}
 processResources {
     def props = [mod_version: project.mod_version]
     inputs.properties props
@@ -21,7 +28,8 @@ neoForge {
         server { server(); gameDirectory = file('run/server'); programArgument '--nogui' }
         gameTestServer { type = 'gameTestServer'; gameDirectory = file('run/gametest') }
         ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'].each { n ->
-            "client$n" { client(); gameDirectory = file("run/client$n"); programArguments.addAll '--username', n, '--width', '960', '--height', '540' }
+            "client$n" { client(); gameDirectory = file("run/client$n"); programArguments.addAll '--username', n, '--width', '960', '--height', '540'
+                jvmArgument "-javaagent:${file("build/quiet/gungames-${project.version}-quiet.jar")}"; taskBefore tasks.named('quietJar') }
         }
     }
     addModdingDependenciesTo(sourceSets.dev)
