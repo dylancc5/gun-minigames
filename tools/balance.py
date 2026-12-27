@@ -17,7 +17,7 @@ for f in sorted(a.folder.glob("*.jsonl")):
     head = rows[0]; head["mode"] = RENAMED.get(head["mode"], head["mode"])
     if a.mode and head["mode"].lower() != a.mode.lower(): continue
     modes[head["mode"]] += 1
-    twists[head["twist"]] += 1
+    if "twist" in head: twists[head["twist"]] += 1
     winners = set(rows[-1].get("winners", []))
     wins.update(winners)
     for r in rows:

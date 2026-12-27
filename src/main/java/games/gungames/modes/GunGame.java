@@ -4,26 +4,17 @@ import com.tacz.guns.api.entity.IGunOperator;
 import games.gungames.core.Hub;
 import games.gungames.core.Kill;
 import games.gungames.core.Match;
-import games.gungames.core.Menu;
 import games.gungames.core.Spot;
 import games.gungames.core.Teams;
 import games.gungames.guns.Gun;
 import games.gungames.guns.GunNames;
 import games.gungames.guns.GunRoller;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 
@@ -43,7 +34,6 @@ public final class GunGame extends Match {
     private record Rung(Gun gun, ItemStack stack) { }
 
     private static final int TIERS = 5, SPARE_MAGS = 3;
-    private static final double ONE_HIT = 2000;
 
     private final List<Rung> ladder = new ArrayList<>();
     private PlayerTeam nameless;
@@ -116,19 +106,11 @@ public final class GunGame extends Match {
         int level = level(p);
         if (level < ladder.size()) {
             p.getInventory().setItem(0, ladder.get(level).stack.copy());
-            p.getInventory().setItem(1, knife());
+            p.getInventory().setItem(1, Blades.knife());
         } else {
-            p.getInventory().setItem(0, knife());
+            p.getInventory().setItem(0, Blades.knife());
         }
         hold(p, 0);
-    }
-
-    static ItemStack knife() {
-        ItemStack s = Menu.label(new ItemStack(Items.IRON_SWORD), "Knife");
-        s.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
-        s.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE,
-                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, ONE_HIT, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build().withTooltip(false));
-        return s;
     }
 
     private int level(ServerPlayer p) { return levels.get(p.getUUID()); }

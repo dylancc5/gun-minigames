@@ -1,7 +1,9 @@
 package games.gungames.modes.br;
 
+import games.gungames.core.Twist;
 import games.gungames.guns.Gun;
 import games.gungames.guns.GunRoller;
+import games.gungames.modes.Blades;
 import games.gungames.modes.Gadgets;
 import games.gungames.modes.br.Supplies.Consumable;
 import games.gungames.stats.MatchLog;
@@ -43,19 +45,22 @@ public final class Loot {
     private final GunRoller roller;
     private final RandomSource rng;
     private final MatchLog log;
+    /** Chests hold blades instead of guns, and nothing to load. */
+    private final boolean blades;
 
-    public Loot(GunRoller roller, RandomSource rng, MatchLog log) {
+    public Loot(GunRoller roller, RandomSource rng, MatchLog log, Twist twist) {
         this.roller = roller;
         this.rng = rng;
         this.log = log;
+        blades = twist == Twist.MELEE_ONLY;
     }
 
     public List<ItemStack> chest(int risk) {
         Risk r = Risk.values()[risk - 1];
         List<ItemStack> out = new ArrayList<>();
         if (rng.nextFloat() < r.gun) {
-            out.add(gun(rng.nextFloat() < r.special ? special() : roller.pickTier(1 + weighted(r.tiers))));
-            out.add(Supplies.ammo(1));
+            out.add(rng.nextFloat() < r.special ? special() : weapon(1 + weighted(r.tiers)));
+            if (!blades) out.add(Supplies.ammo(1));
         }
         for (int i = 0; i < r.armorPieces; i++) {
             if (rng.nextFloat() < 0.6f) out.add(Supplies.armor(ARMOR[weighted(r.armor)][rng.nextInt(4)]));
@@ -64,31 +69,33 @@ public final class Loot {
         if (rng.nextFloat() < 0.15f + 0.1f * risk) out.add(Consumable.MEDKIT.stack(1));
         if (rng.nextFloat() < 0.4f) out.add(Consumable.SMALL_SHIELD.stack(1 + rng.nextInt(2)));
         if (rng.nextFloat() < 0.1f + 0.1f * risk) out.add(Consumable.BIG_SHIELD.stack(1));
-        if (rng.nextFloat() < 0.4f || out.isEmpty()) out.add(Supplies.ammo(1 + rng.nextInt(2)));
+        if (rng.nextFloat() < 0.4f || out.isEmpty()) out.add(blades ? Consumable.BANDAGE.stack(1) : Supplies.ammo(1 + rng.nextInt(2)));
         if (rng.nextFloat() < 0.25f) out.add(Gadgets.roll(rng));
         return out;
     }
 
-    /** A rich chest that always holds a top gun and a diamond piece. */
+    /** A rich chest that always holds a top weapon and a diamond piece. */
     public List<ItemStack> camp() {
         List<ItemStack> out = new ArrayList<>(chest(Risk.HIGH.ordinal() + 1));
-        out.add(gun(roller.pickTier(BEST)));
+        out.add(weapon(BEST));
         out.add(Supplies.armor(ARMOR[DIAMOND][rng.nextInt(4)]));
         out.add(Consumable.BIG_SHIELD.stack(1));
         return out;
     }
 
     public List<ItemStack> supplyDrop() {
-        List<ItemStack> out = new ArrayList<>(List.of(gun(roller.pickTier(BEST)), gun(rng.nextBoolean() ? special() : roller.pickTier(BEST)),
-                Supplies.armor(ARMOR[DIAMOND][CHESTPLATE]), Consumable.MEDKIT.stack(2), Consumable.BIG_SHIELD.stack(2), Supplies.ammo(3)));
+        List<ItemStack> out = new ArrayList<>(List.of(weapon(BEST), rng.nextBoolean() ? special() : weapon(BEST),
+                Supplies.armor(ARMOR[DIAMOND][CHESTPLATE]), Consumable.MEDKIT.stack(2), Consumable.BIG_SHIELD.stack(2)));
+        if (!blades) out.add(Supplies.ammo(3));
         out.add(Supplies.armor(ARMOR[DIAMOND][rng.nextBoolean() ? 0 : 2]));
         out.add(Gadgets.roll(rng));
         return out;
     }
 
-    public ItemStack comebackGun() { return gun(roller.pick(g -> g.tier() == 1 && g.type().equals("pistol"), 1)); }
+    public ItemStack comebackWeapon() { return blades ? weapon(1) : gun(roller.pick(g -> g.tier() == 1 && g.type().equals("pistol"), 1)); }
 
-    private Gun special() { return roller.pick(g -> g.tier() == Gun.SPECIAL, BEST); }
+    private ItemStack special() { return blades ? weapon(BEST) : gun(roller.pick(g -> g.tier() == Gun.SPECIAL, BEST)); }
+    private ItemStack weapon(int tier) { return blades ? Blades.found(tier) : gun(roller.pickTier(tier)); }
 
     private ItemStack gun(Gun g) {
         log.offered(g.id().toString());

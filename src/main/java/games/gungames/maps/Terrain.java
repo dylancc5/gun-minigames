@@ -39,7 +39,7 @@ final class Terrain {
         trenches.forEach(this::dig);
     }
 
-    /** A cut {@code deep} blocks down with upright sides, three wide, ramping out at both ends. */
+    /** A cut {@code deep} blocks down with upright sides, three wide, ramping out at both ends. A ledge halfway up around each bend is a way out. */
     record Trench(double deep, int... corners) { }
 
     private void dig(Trench t) {
@@ -59,6 +59,10 @@ final class Terrain {
             }
             before += length;
         }
+        int ledge = (int) Math.round(t.deep);
+        for (int i = 2; i < c.length - 2; i += 2)
+            for (int x = c[i] - 3; x <= c[i] + 3; x++) for (int z = c[i + 1] - 3; z <= c[i + 1] + 3; z++)
+                if (Math.hypot(x - c[i], z - c[i + 1]) <= 2.7) cut[x + reach][z + reach] = Math.max(cut[x + reach][z + reach], ledge);
         for (int i = 0; i <= 2 * reach; i++) for (int j = 0; j <= 2 * reach; j++) halves[i][j] -= cut[i][j];
     }
 

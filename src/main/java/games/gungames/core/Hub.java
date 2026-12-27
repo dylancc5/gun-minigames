@@ -28,6 +28,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -146,7 +147,7 @@ public final class Hub {
     public void choose(ServerPlayer by, Mode mode) {
         if (matchOf(by).isPresent()) return;
         if (vote != null) {
-            vote.show(by);
+            vote.join(by);
             return;
         }
         Optional<Match> joinable = matches.stream().filter(m -> m.setup().mode() == mode && m.setup().mode() != Mode.CHALLENGE).findFirst();
@@ -245,7 +246,8 @@ public final class Hub {
         bus.addListener((PlayerInteractEvent.RightClickItem e) -> {
             if (instance == null || !(e.getEntity() instanceof ServerPlayer p)) return;
             Optional<Match> m = instance.matchOf(p);
-            if (m.isEmpty() && e.getItemStack().is(Items.COMPASS)) (instance.range.has(p) ? new RangeMenu(instance) : new MainMenu(instance)).show(p);
+            if (m.isEmpty() && instance.vote != null && e.getItemStack().is(Items.COMPASS)) instance.vote.join(p);
+            else if (m.isEmpty() && e.getItemStack().is(Items.COMPASS)) (instance.range.has(p) ? new RangeMenu(instance) : new MainMenu(instance)).show(p);
             else if (m.isPresent() && m.get().onUseItem(p, e.getItemStack())) e.setCanceled(true);
         });
         bus.addListener(EventPriority.HIGHEST, Hub::onIncomingDamage);
@@ -275,7 +277,11 @@ public final class Hub {
             instance.blastTick = instance.tick;
             instance.blastAt = e.getExplosion().center();
         });
-        bus.addListener((ExplosionEvent.Detonate e) -> { if (instance != null) e.getAffectedBlocks().clear(); });
+        bus.addListener((ExplosionEvent.Detonate e) -> {
+            if (instance == null) return;
+            e.getAffectedBlocks().clear();
+            e.getAffectedEntities().removeIf(ItemEntity.class::isInstance);
+        });
         bus.addListener((ItemTossEvent e) -> {
             if (instance == null || !(e.getPlayer() instanceof ServerPlayer p) || p.isCreative()) return;
             if (instance.matchOf(p).map(m -> m.canDropItems(p)).orElse(false)) return;
@@ -346,7 +352,7 @@ public final class Hub {
         Match m = instance.matchOf(victim).orElse(null);
         ServerPlayer attacker = e.getSource().getEntity() instanceof ServerPlayer a ? a : null;
         boolean allowed = m != null && !m.isOver() && !m.isProtected(victim) && m.canBeHurt(victim)
-                && (attacker == null || attacker == victim || (m.has(attacker) && m.allowsDamage(victim, attacker)));
+                && (attacker == null || attacker == victim || (m.has(attacker) && m.allowsDamage(victim, attacker) && (m.allowsMelee() || e.getSource().getDirectEntity() != attacker)));
         if (!allowed) e.setCanceled(true);
     }
 
@@ -432,7 +438,7 @@ public final class Hub {
 
     private Kill describe(ServerPlayer victim, DamageSource source, Match m) {
         Hit hit = lastHit.remove(victim.getUUID());
-        String cause = source.is(DamageTypes.FALL) && Gadgets.justPearled(victim) ? "pearl" : source.getEntity() instanceof Guard ? "guard" : source.getMsgId();
+        String cause = source.is(DamageTypes.FALL) && Gadgets.justPearled(victim) ? "pearl" : source.getEntity() instanceof Guard ? "guard" : source.getEntity() == victim ? "own blast" : source.getMsgId();
         ServerPlayer killer = source.getEntity() instanceof ServerPlayer a && a != victim ? a : null;
         if (killer != null && hit != null && hit.tick == tick && hit.attacker.equals(killer.getUUID())) {
             return new Kill(victim, killer, Kill.Kind.GUN, hit.gun, hit.attachments, hit.distance, hit.headshot, cause);

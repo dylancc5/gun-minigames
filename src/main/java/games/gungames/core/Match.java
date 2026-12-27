@@ -110,6 +110,8 @@ public abstract class Match {
     protected boolean interceptsDeath() { return true; }
     protected boolean regenerates() { return false; }
     protected boolean allowsDamage(ServerPlayer victim, ServerPlayer attacker) { return true; }
+    /** Whether hitting someone by hand, or with whatever is in it, hurts. */
+    protected boolean allowsMelee() { return true; }
     /** Checked for every kind of damage, including falls and the storm. */
     protected boolean canBeHurt(ServerPlayer victim) { return true; }
     protected boolean fallsSafely(ServerPlayer p) { return false; }

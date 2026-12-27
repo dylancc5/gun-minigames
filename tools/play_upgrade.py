@@ -36,7 +36,7 @@ def blocks(world):
     return out
 
 def play(g):
-    built = [l.split("Built map ")[1] for l in g["Alpha"].log.read_text(errors="replace").splitlines() if "Built map" in l]; g.check("old arenas stay as they are, the rest is built", sorted(b.split()[0] for b in built) == sorted(["lobby", "range", "desert_canyon", "snowy_valley", "duel_desert", "duel_snow", "island"]), built)
+    built = [l.split("Built map ")[1] for l in g["Alpha"].log.read_text(errors="replace").splitlines() if "Built map" in l]; g.check("old arenas stay as they are, the rest is built", sorted(b.split()[0] for b in built) == sorted(["lobby", "snowy_valley"]), built)
     before, now = json.loads(SETTINGS.read_text()), json.loads(CONF.read_text()); g.log("settings changed", {k: (before.get(k), v) for k, v in now.items() if before.get(k) != v}); g.check("settings move to the new defaults", [now[k] for k in ("version", "brToughness", "regenDelayTicks", "regenPerSecond")] == [4, 4.6, 160, 1] and "comebackChance" not in now)
     a = g["Alpha"]; g.tp("Alpha", .5, 64, 3.5); a("lookat 0.5 66 -9"); time.sleep(1.5); a("shot upgraded_lobby")
     for i, name in enumerate(("Battle Royale", "Team Deathmatch", "Free for All", "Gun Game", "King of the Hill", "One in the Chamber", "1v1 Challenge")):

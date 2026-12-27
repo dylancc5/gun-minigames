@@ -5,8 +5,10 @@ import games.gungames.core.Freeze;
 import games.gungames.core.Hub;
 import games.gungames.core.Kill;
 import games.gungames.core.Match;
+import games.gungames.core.Menu;
 import games.gungames.core.Mode;
 import games.gungames.core.Spot;
+import games.gungames.core.Twist;
 import games.gungames.guns.Gun;
 import games.gungames.guns.GunNames;
 import games.gungames.guns.GunRoller;
@@ -25,12 +27,14 @@ import net.minecraft.world.item.component.Unbreakable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Two players, the same random kit and armor for both, new every round. */
 public final class Duel extends Match {
@@ -62,14 +66,13 @@ public final class Duel extends Match {
 
     private record Kit(ItemStack primary, ItemStack sidearm, ItemStack gadget, Armor armor) {
         List<Component> lines() {
-            List<Component> out = new ArrayList<>(List.of(GunNames.of(primary), GunNames.of(sidearm)));
-            if (!gadget.isEmpty()) out.add(gadget.getHoverName());
+            List<Component> out = new ArrayList<>(Stream.of(primary, sidearm, gadget).filter(s -> !s.isEmpty()).<Component>map(GunNames::of).toList());
             out.add(Component.literal(armor.label));
             return out;
         }
     }
 
-    private static final int COUNTDOWN_SECONDS = 3;
+    private static final int COUNTDOWN_SECONDS = 3, PICK_SECONDS = 6;
     /** Longer than the kill cam, whose last moment is the kill itself. */
     private static final int BREAK_TICKS = 85;
 
@@ -77,6 +80,9 @@ public final class Duel extends Match {
     private final int[] score = new int[2];
     private final Map<ServerPlayer, Kill> dead = new LinkedHashMap<>();
     private final List<Spot> ends;
+    private final GadgetMenu menu = new GadgetMenu();
+    /** Used while players pick their own gadget. */
+    private final Map<ServerPlayer, Integer> picks = new HashMap<>();
     private Phase phase;
     private Kit kit;
     private int round;
@@ -120,21 +126,27 @@ public final class Duel extends Match {
             p.setInvulnerable(true);
             Freeze.apply(p);
         }
-        for (int s = COUNTDOWN_SECONDS; s > 0; s--) {
+        if (picksGadgets()) fighters.forEach(menu::show);
+        int seconds = picksGadgets() ? PICK_SECONDS : COUNTDOWN_SECONDS;
+        for (int s = seconds; s > 0; s--) {
             int left = s;
-            after((COUNTDOWN_SECONDS - s) * 20, () -> {
+            after((seconds - s) * 20, () -> {
                 title(players(), Component.literal("" + left).withStyle(ChatFormatting.GOLD), GunNames.of(kit.primary), 20);
                 sound(players(), SoundEvents.NOTE_BLOCK_HAT.value(), 1);
             });
         }
-        after(COUNTDOWN_SECONDS * 20, this::fight);
+        after(seconds * 20, this::fight);
     }
 
+    private boolean picksGadgets() { return setup.twist() == Twist.MELEE_ONLY; }
+    private ItemStack gadget(ServerPlayer p) { return picksGadgets() ? Gadgets.all().get(picks.getOrDefault(p, 0)) : kit.gadget; }
+
     private Kit rollKit() {
+        if (setup.twist().hasFixedArms()) return fixedKit();
         Gun primary = roller.pick(g -> !g.type().equals("pistol"));
         Gun sidearm = roller.pick(g -> g.type().equals("pistol"));
-        ItemStack gadget = rng.nextFloat() < tuning.duelGadgetChance ? Gadgets.roll(rng) : ItemStack.EMPTY;
-        Armor armor = Armor.values()[rng.nextInt(Armor.values().length)];
+        ItemStack gadget = rollGadget();
+        Armor armor = rollArmor();
         log.offered(primary.id().toString());
         log.offered(sidearm.id().toString());
         log.event("round", tick, Map.of("round", round, "primary", primary.id().toString(), "sidearm", sidearm.id().toString(),
@@ -142,15 +154,27 @@ public final class Duel extends Match {
         return new Kit(roller.withReserve(roller.build(primary), 4), roller.withReserve(roller.build(sidearm), 4), gadget, armor);
     }
 
+    private Kit fixedKit() {
+        Arms arms = Arms.of(setup.twist(), roller);
+        ItemStack gadget = picksGadgets() ? ItemStack.EMPTY : rollGadget();
+        Armor armor = rollArmor();
+        log.event("round", tick, Map.of("round", round, "gadget", gadget.isEmpty() ? "" : gadget.getItem().toString(), "armor", armor));
+        return new Kit(arms.primary(), arms.sidearm(), gadget, armor);
+    }
+
+    private ItemStack rollGadget() { return rng.nextFloat() < tuning.duelGadgetChance ? Gadgets.roll(rng) : ItemStack.EMPTY; }
+    private Armor rollArmor() { return Armor.values()[rng.nextInt(Armor.values().length)]; }
+
     private void fight() {
         phase = Phase.FIGHT;
+        menu.closeAll();
         fightEnds = tick + tuning.duelRoundSeconds * 20L;
         for (ServerPlayer p : fighters) {
             Freeze.clear(p);
             p.setInvulnerable(false);
             p.getInventory().setItem(0, kit.primary.copy());
             p.getInventory().setItem(1, kit.sidearm.copy());
-            p.getInventory().setItem(2, kit.gadget.copy());
+            p.getInventory().setItem(2, gadget(p).copy());
             hold(p, 0);
         }
         title(players(), Component.literal("Fight").withStyle(ChatFormatting.RED), Component.empty(), 10);
@@ -208,7 +232,10 @@ public final class Duel extends Match {
         finish("forfeit");
     }
 
-    @Override protected void onCleanup() { players().forEach(Freeze::clear); }
+    @Override protected void onCleanup() {
+        menu.closeAll();
+        players().forEach(Freeze::clear);
+    }
 
     @Override protected String sidebarTitle() { return "1v1"; }
 
@@ -226,4 +253,21 @@ public final class Duel extends Match {
     }
 
     @Override protected List<Component> tab(ServerPlayer viewer) { return kit.lines(); }
+
+    private final class GadgetMenu extends Menu {
+        GadgetMenu() { super("Gadget"); }
+
+        @Override protected void draw(ServerPlayer viewer, Canvas c) {
+            List<ItemStack> all = Gadgets.all();
+            for (int i = 0; i < all.size(); i++) {
+                int n = i;
+                ItemStack icon = all.get(i).copy();
+                if (picks.getOrDefault(viewer, 0) == i) icon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+                c.put(11 + i * 2, icon, p -> {
+                    picks.put(p, n);
+                    p.closeContainer();
+                });
+            }
+        }
+    }
 }

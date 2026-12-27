@@ -11,7 +11,7 @@ def play(g):
     heap = lambda: int(g["Alpha"]("heap"))
     lead = lambda i: NAMES[i % 4]
     def alive(): return [n for n in NAMES if (s := g[n].state()).get("mode") == "adventure" and s.get("held") != "Games"]
-    def hurt(victim, by): g.host(f"damage {victim} 1000 minecraft:player_attack by {by}")
+    hurt = g.kill
     before = entities(); used = []; arenas = collections.Counter()
     for i in range(20):
         mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "challenge")[i % 7]; n = len(g.matches())

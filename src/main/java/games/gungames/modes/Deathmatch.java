@@ -6,6 +6,7 @@ import games.gungames.core.Match;
 import games.gungames.core.Menu;
 import games.gungames.guns.Gun;
 import games.gungames.guns.GunNames;
+import games.gungames.guns.GunRoller;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /** What every mode with respawns and loadouts shares: picking on each respawn, kill counts, stars and the clock. */
 abstract class Deathmatch extends Match {
@@ -30,11 +32,14 @@ abstract class Deathmatch extends Match {
     protected static final int LOADOUTS = 4;
     /** A pick time shorter than this is too short to open a menu in. */
     private static final int SHORTEST_MENU = 20;
+    private static final int GADGET_SLOT = 2;
 
     protected final Map<UUID, Integer> kills = new HashMap<>();
     private final Map<UUID, Integer> picks = new HashMap<>();
     private final LoadoutMenu menu = new LoadoutMenu();
-    private final Stars stars = new Stars(hub, log);
+    private final Stars stars = new Stars(hub, log, this::refill);
+    /** The gadget each player spawned with; a pick made since then only counts from the next respawn. */
+    private final Map<UUID, ItemStack> carried = new HashMap<>();
 
     protected Deathmatch(Hub hub, Setup setup) { super(hub, setup); }
 
@@ -56,6 +61,10 @@ abstract class Deathmatch extends Match {
     }
 
     protected final List<Loadout> rollLoadouts(int tier) {
+        if (setup.twist().hasFixedArms()) {
+            Arms arms = Arms.of(setup.twist(), roller);
+            return Gadgets.all().stream().map(g -> new Loadout(arms.primary(), arms.sidearm(), g)).toList();
+        }
         List<Loadout> out = new ArrayList<>();
         for (int i = 0; i < LOADOUTS; i++) out.add(rollLoadout(tier));
         return out;
@@ -66,9 +75,12 @@ abstract class Deathmatch extends Match {
         picks.putIfAbsent(p.getUUID(), rng.nextInt(LOADOUTS));
     }
 
-    private Loadout loadout(ServerPlayer p) {
-        List<Loadout> all = offered(p);
-        return all.get(picks.get(p.getUUID()) % all.size());
+    private int pick(ServerPlayer p) { return picks.get(p.getUUID()) % offered(p).size(); }
+    private Loadout loadout(ServerPlayer p) { return offered(p).get(pick(p)); }
+
+    private void refill(ServerPlayer p) {
+        GunRoller.refillAll(p);
+        Gadgets.refill(p, carried.get(p.getUUID()), GADGET_SLOT);
     }
 
     private boolean hasChoice(ServerPlayer p) { return offered(p).size() > 1; }
@@ -85,7 +97,8 @@ abstract class Deathmatch extends Match {
         p.getInventory().clearContent();
         p.getInventory().setItem(0, l.primary.copy());
         p.getInventory().setItem(1, l.sidearm.copy());
-        p.getInventory().setItem(2, l.gadget.copy());
+        p.getInventory().setItem(GADGET_SLOT, l.gadget.copy());
+        carried.put(p.getUUID(), l.gadget);
         if (hasChoice(p)) p.getInventory().setItem(8, Menu.icon(Items.CHEST, "Loadouts", "Pick before you respawn"));
         Map.of(EquipmentSlot.HEAD, Items.LEATHER_HELMET, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE,
                 EquipmentSlot.LEGS, Items.LEATHER_LEGGINGS, EquipmentSlot.FEET, Items.LEATHER_BOOTS).forEach((slot, item) -> p.setItemSlot(slot, dyed(item, dye(p))));
@@ -131,7 +144,7 @@ abstract class Deathmatch extends Match {
 
     @Override protected List<Component> tab(ServerPlayer viewer) {
         Loadout l = loadout(viewer);
-        return List.of(GunNames.of(l.primary), GunNames.of(l.sidearm), l.gadget.getHoverName());
+        return Stream.of(l.primary, l.sidearm, l.gadget).filter(s -> !s.isEmpty()).<Component>map(GunNames::of).toList();
     }
 
     @Override protected boolean onUseItem(ServerPlayer p, ItemStack held) {
@@ -148,7 +161,7 @@ abstract class Deathmatch extends Match {
             for (int i = 0; i < all.size(); i++) {
                 int n = i;
                 Loadout l = all.get(i);
-                boolean mine = picks.get(viewer.getUUID()) == i;
+                boolean mine = pick(viewer) == i;
                 ItemStack icon = l.primary.copy();
                 if (mine) icon.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
                 c.put(10 + i * 2, icon, p -> choose(p, n));

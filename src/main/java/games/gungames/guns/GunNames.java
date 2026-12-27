@@ -12,5 +12,8 @@ public final class GunNames {
         return TimelessAPI.getCommonGunIndex(id).map(g -> Component.translatable(g.getPojo().getName())).orElse(Component.literal(id.getPath()));
     }
 
-    public static MutableComponent of(ItemStack gun) { return of(IGun.getIGunOrNull(gun).getGunId(gun)); }
+    public static MutableComponent of(ItemStack weapon) {
+        IGun api = IGun.getIGunOrNull(weapon);
+        return api == null ? weapon.getHoverName().copy() : of(api.getGunId(weapon));
+    }
 }

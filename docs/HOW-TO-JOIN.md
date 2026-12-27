@@ -30,7 +30,7 @@ After that, turn Tailscale on and join from the server list. You can only reach 
 
 ## Play
 
-Right-click the compass to pick a mode. Everyone votes on the map and an optional twist, then the match starts.
+Right-click the compass to pick a mode. Everyone votes on the map and an optional twist, then the match starts. Closed the vote, sat out or just joined? Right-click the compass again.
 
 | Mode | How to win |
 |---|---|
@@ -39,8 +39,12 @@ Right-click the compass to pick a mode. Everyone votes on the map and an optiona
 | Free for all | First to 15 kills, or the most after 5 minutes. Vote for picking a loadout each respawn, or the same gun for everyone, changing every minute. |
 | Gun game | Every kill gives you the next gun and full health. After 20 guns, finish with a knife kill. Outlines work as in team deathmatch. |
 | King of the hill | A second alone inside the ring is a point; with two players in it nobody scores. The ring moves every minute. First to 60, or the most after 5 minutes. |
-| One in the chamber | One bullet and a knife. Any hit kills, and every kill gives you a bullet. First to 15, or the most after 5 minutes. |
-| 1v1 challenge | Pick any opponent. |
+| One in the chamber | One bullet and nothing else. Any hit kills. A kill gives you a bullet at once; an empty gun gets one after 7 seconds. First to 15, or the most after 5 minutes. |
+| 1v1 challenge | Pick any opponent, and a twist if you like. |
+
+In team deathmatch, free for all and king of the hill, the dead leave a star. It gives you full health, ammo and gadgets.
+
+**Explosives only** gives everyone a rocket launcher and a grenade launcher. **Melee only** gives everyone a knife; in battle royale, chests hold blades. In both you pick your gadget before you respawn.
 
 The shooting range is the gray booth in the lobby, or the target in the compass menu. Its own compass picks guns and attachments and starts the 60-second challenge: 100 points for a target, 150 with a headshot. Everyone gets the same gun, and it changes every day. The best five scores are on the lobby wall.
 

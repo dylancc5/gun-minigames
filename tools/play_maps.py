@@ -20,7 +20,7 @@ def shared(g, part):
             g[A]("hold map true"); time.sleep(.4); g[A](f"shot {part}_map"); g[A]("hold map false"); seen, off, spots = 0, 0, set()
             g.host(f"tp {A} {cx + near[0]} {g.host(f'games ground {cx + near[0]} 88 {near[1]}').strip()} {near[1]}")
             for _ in range(8):
-                g.host(f"damage {B} 1000 minecraft:player_attack by {A}"); time.sleep(.5); until(lambda: g.gun_id(B) and g[B]("replay") == "off" and g[B].state()["health"] == 20, 9, "respawn"); time.sleep(.3); g[B]("close"); s = g[B].state()
+                g.kill(B, A); time.sleep(.5); until(lambda: g.gun_id(B) and g[B]("replay") == "off" and g[B].state()["health"] == 20, 9, "respawn"); time.sleep(.3); g[B]("close"); s = g[B].state()
                 spots.add((round(s["x"]), round(s["z"]))); seen += "yes" in g.host(f"cansee {A} {B}"); off += not on_map(g, B, cx, rx, rz); time.sleep(1.2)
             g.check("nobody respawns in an enemy's view", seen == 0, seen); g.check("in more than one place", len(spots) >= 2 and off == 0, spots)
             put = lambda n, x, z: g.host(f"tp {n} {cx + x} {g.host(f'games ground {cx + x} 88 {z}').strip()} {z}")

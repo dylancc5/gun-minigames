@@ -86,7 +86,7 @@ public final class BattleRoyale extends Match {
         super(hub, setup);
         level = hub.server.overworld();
         plan = StormPlan.roll(setup.arena().bounds(), tuning.brStorm, rng);
-        loot = new Loot(roller, rng, log);
+        loot = new Loot(roller, rng, log, setup.twist());
         players().forEach(p -> fighters.put(p.getUUID(), new Fighter()));
     }
 
@@ -198,7 +198,7 @@ public final class BattleRoyale extends Match {
         p.setDeltaMovement(Vec3.ZERO);
         p.hurtMarked = true;
         p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.ELYTRA), -1, p.inventoryMenu.getCraftSlots());
-        if (f.comeback) p.getInventory().add(loot.comebackGun());
+        if (f.comeback) p.getInventory().add(loot.comebackWeapon());
         log.event("land", tick, Map.of("player", p.getScoreboardName(), "pos", at(p.blockPosition()), "comeback", f.comeback));
     }
 

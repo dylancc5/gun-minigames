@@ -57,6 +57,9 @@ class Lan:
         for n in names: until(lambda: "vote" in self[n].state()["screen"], 5, "vote screen")
         if not guards and any("Guards: on" in s for s in self[names[0]].state()["slots"]): self[names[0]](f"click {GUARDS}"); time.sleep(.2)
         for n in names: self[n](f"click {READY}")
+    def kill(self, victim, by):
+        """Outright, and not by hand, which some modes ignore."""
+        self.host(f"damage {victim} 1000 minecraft:player_attack by {victim} from {by}")
     def tp(self, name, x, y, z): self.host(f"tp {name} {x} {y} {z}")
     def slot(self, name, slot): return self.host(f"data get entity {name} Inventory[{{Slot:{slot}b}}]").partition("data: ")[2]
     def gun_id(self, name, slot=0):

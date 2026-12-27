@@ -67,6 +67,8 @@ public final class Tuning {
     public int hillSeconds = 60;
     public int chamberKills = 15;
     public int chamberMinutes = 5;
+    /** How long an empty gun waits for its next bullet. */
+    public int chamberBulletSeconds = 7;
     public int gunGameGuns = 20;
     public int gunGameMaxSpecials = 2;
     public int gunGameMinutes = 15;

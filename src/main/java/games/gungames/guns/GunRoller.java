@@ -174,6 +174,12 @@ public final class GunRoller {
         api.setAttachmentLock(gun, true);
     }
 
+    /** Shots left before a reload. */
+    public static int loaded(ItemStack gun) {
+        IGun api = IGun.getIGunOrNull(gun);
+        return api.getCurrentAmmoCount(gun) + (api.hasBulletInBarrel(gun) ? 1 : 0);
+    }
+
     /** One more shot, chambered if the chamber is empty. Open-bolt guns fire straight from the magazine. */
     public static void addBullet(ItemStack gun) {
         IGun api = IGun.getIGunOrNull(gun);

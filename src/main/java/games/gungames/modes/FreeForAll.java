@@ -22,7 +22,7 @@ public final class FreeForAll extends SoloMode {
         loadouts = isShared() ? List.of(rollLoadout(tier)) : rollLoadouts(tier);
     }
 
-    private boolean isShared() { return setup.choices().sharedGun(); }
+    private boolean isShared() { return setup.choices().sharedGun() && !setup.twist().hasFixedArms(); }
 
     @Override protected int goal() { return tuning.soloKills; }
     @Override protected int minutes() { return tuning.soloMinutes; }

@@ -17,6 +17,10 @@ import java.util.UUID;
 
 /** Pre-match screen: arena vote, optional twist vote, ready and sit-out. Starts when everyone is ready or time runs out. */
 final class Vote extends Menu {
+    /** How many twists are on offer next to playing without one. */
+    private static final int OFFERED = 4;
+    private static final int ARENA_ROW = 4, TWIST_ROW = 13;
+
     private final Hub hub;
     private final Mode mode;
     private final RandomSource rng;
@@ -43,27 +47,33 @@ final class Vote extends Menu {
         twists.add(Twist.NONE);
         List<Twist> pool = new ArrayList<>(List.of(Twist.values()));
         pool.removeIf(t -> t == Twist.NONE || !t.suits(mode));
-        while (twists.size() < 4 && !pool.isEmpty()) twists.add(pool.remove(rng.nextInt(pool.size())));
+        while (twists.size() < 1 + OFFERED && !pool.isEmpty()) twists.add(pool.remove(rng.nextInt(pool.size())));
         ticksLeft = hub.tuning().voteSeconds * 20;
-        for (ServerPlayer p : hub.idlePlayers()) {
-            voters.put(p.getUUID(), p);
-            show(p);
-        }
+        hub.idlePlayers().forEach(this::join);
     }
+
+    /** Opens the screen, also for someone who sat out or came later. */
+    void join(ServerPlayer p) {
+        voters.put(p.getUUID(), p);
+        show(p);
+        redrawAll();
+    }
+
+    private static int centered(int middle, int i, int count) { return middle - count / 2 + i; }
 
     @Override protected void draw(ServerPlayer viewer, Canvas c) {
         UUID me = viewer.getUUID();
         if (arenas.size() > 1) {
             for (int i = 0; i < arenas.size(); i++) {
                 Arena a = arenas.get(i);
-                c.put(3 + i, counted(icon(a.icon(), a.name(), a.blurb()), arenaVotes.values(), a, arenaVotes.get(me) == a),
+                c.put(centered(ARENA_ROW, i, arenas.size()), counted(icon(a.icon(), a.name(), a.blurb()), arenaVotes.values(), a, arenaVotes.get(me) == a),
                         p -> arenaVotes.put(p.getUUID(), a));
             }
         }
         if (twists.size() > 1) {
             for (int i = 0; i < twists.size(); i++) {
                 Twist t = twists.get(i);
-                c.put(11 + i, counted(icon(t.icon, t.title, t == Twist.NONE ? "Normal match" : "Needs a majority"), twistVotes.values(), t, twistVotes.get(me) == t),
+                c.put(centered(TWIST_ROW, i, twists.size()), counted(icon(t.icon, t.title, t == Twist.NONE ? "Normal match" : "Needs a majority"), twistVotes.values(), t, twistVotes.get(me) == t),
                         p -> twistVotes.put(p.getUUID(), t));
             }
         }

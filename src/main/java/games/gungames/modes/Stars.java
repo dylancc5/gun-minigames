@@ -1,7 +1,6 @@
 package games.gungames.modes;
 
 import games.gungames.core.Hub;
-import games.gungames.guns.GunRoller;
 import games.gungames.maps.Maps;
 import games.gungames.stats.MatchLog;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,8 +15,9 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
-/** The star a dead player leaves behind: whoever touches it first gets full health and ammo. It never enters an inventory. */
+/** The star a dead player leaves behind: whoever touches it first gets full health, ammo and gadgets. It never enters an inventory. */
 final class Stars {
     private static final double REACH = 0.8;
 
@@ -26,10 +26,12 @@ final class Stars {
     private final List<Star> stars = new ArrayList<>();
     private final Hub hub;
     private final MatchLog log;
+    private final Consumer<ServerPlayer> refill;
 
-    Stars(Hub hub, MatchLog log) {
+    Stars(Hub hub, MatchLog log, Consumer<ServerPlayer> refill) {
         this.hub = hub;
         this.log = log;
+        this.refill = refill;
     }
 
     void drop(ServerPlayer dead, long tick) {
@@ -56,7 +58,7 @@ final class Stars {
     private void take(ServerPlayer p, long tick) {
         log.event("star", tick, Map.of("player", p.getScoreboardName(), "healed", p.getMaxHealth() - p.getHealth()));
         p.setHealth(p.getMaxHealth());
-        GunRoller.refillAll(p);
+        refill.accept(p);
         p.serverLevel().sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 20, 0.3, 0.5, 0.3, 0.08);
         p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1, 1.6f);
     }

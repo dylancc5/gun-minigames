@@ -60,12 +60,18 @@ public final class Gadgets {
         return rod;
     }
 
-    public static ItemStack roll(RandomSource rng) {
-        return switch (rng.nextInt(3)) {
-            case 0 -> smoke(2);
-            case 1 -> pearls(2);
-            default -> grapple();
-        };
+    static List<ItemStack> all() { return List.of(smoke(2), pearls(2), grapple()); }
+
+    public static ItemStack roll(RandomSource rng) { return all().get(rng.nextInt(3)); }
+
+    /** Brings back everything this gadget started with, in the slot it was in. */
+    static void refill(ServerPlayer p, ItemStack gadget, int slot) {
+        refillPearls(p);
+        if (!gadget.is(Items.SNOWBALL)) return;
+        int left = p.getInventory().findSlotMatchingItem(gadget);
+        p.getInventory().clearOrCountMatchingItems(s -> s.is(Items.SNOWBALL), -1, p.inventoryMenu.getCraftSlots());
+        int to = left >= 0 ? left : p.getInventory().getItem(slot).isEmpty() ? slot : p.getInventory().getFreeSlot();
+        if (to >= 0) p.getInventory().setItem(to, gadget.copy());
     }
 
     // ---- pearls ----

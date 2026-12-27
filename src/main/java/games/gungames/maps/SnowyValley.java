@@ -44,7 +44,7 @@ final class SnowyValley implements GameMap {
     private static Spot on(int x, int z, float yaw) { return spot(x, LAND.feet(x, z), z, yaw); }
 
     @Override public Arena arena() { return arena; }
-    @Override public int version() { return 1; }
+    @Override public int version() { return 2; }
 
     private static double stream(double x) { return 7 * Math.sin(x * Math.PI / 34); }
 
