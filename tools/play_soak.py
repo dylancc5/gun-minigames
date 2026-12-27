@@ -15,7 +15,7 @@ def play(g):
     by_hand = lambda victim, by: g.host(f"damage {victim} 1000 minecraft:player_attack by {by}")
     before = entities(); used = []; arenas = collections.Counter()
     for i in range(20):
-        mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "tags", "blackout", "challenge")[i % 9]; n = len(g.matches())
+        mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "confirm", "blackout", "challenge")[i % 9]; n = len(g.matches())
         if mode == "challenge":
             for one, two in (NAMES[:2], NAMES[2:4]):
                 g.menu(one, mode); slots = until(lambda: "Challenge" in g[one].state()["screen"] and g[one].state().get("slots"), 5, "picker")
@@ -35,7 +35,7 @@ def play(g):
                     if len(pair) == 2: hurt(pair[1], pair[0])
             else:
                 for k, victim in enumerate(up[1:]): by_hand(victim, up[0]) if mode == "gungame" else hurt(victim, up[0] if mode != "tdm" or k % 2 else up[-1])
-            if mode == "tags" and up: time.sleep(.3); g.host(f"execute at @e[type=item,limit=1] run tp {up[0]} ~ ~ ~")
+            if mode == "confirm" and up: time.sleep(.3); g.host(f"execute at @e[type=item,limit=1] run tp {up[0]} ~ ~ ~")
             time.sleep(.6)
         for log in g.matches()[n:]:
             if "arena" in log[0]: arenas[log[0]["arena"]] += 1

@@ -1,2 +1,3 @@
-New modes: Kill tags, Blackout
-New maps: Airfield, Rice terraces
+New lobby
+Right-click a player to 1v1
+Play again button

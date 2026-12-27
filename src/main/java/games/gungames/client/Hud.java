@@ -1,5 +1,7 @@
 package games.gungames.client;
 
+import games.gungames.maps.Maps;
+import games.gungames.core.Hub;
 import com.tacz.guns.api.item.IGun;
 import games.gungames.GunGames;
 import games.gungames.core.Net;
@@ -17,7 +19,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class Hud {
     /** Text height as a share of the window height. */
     private static final float BIG = 0.034f, SMALL = 0.022f;
-    private static final float BANNER_Y = 0.16f, CARD_Y = 0.62f, MAX_WIDTH = 0.8f;
+    private static final float BANNER_Y = 0.16f, CARD_Y = 0.62f, CHALLENGE_Y = 0.54f, MAX_WIDTH = 0.8f;
     private static final int LINE = 9, FADE_IN = 4, FADE_OUT = 8;
     private static final int WHITE = 0xFFFFFF, GRAY = 0xB8B8B8;
     private static final int PANEL = 0x90101018, PANEL_MARGIN = 4;
@@ -60,6 +62,7 @@ public final class Hud {
             float y = line(g, banner.title(), BANNER_Y * g.guiHeight(), BIG, WHITE, alpha, false);
             line(g, banner.subtitle(), y, SMALL, WHITE, alpha, false);
         }
+        if (canChallenge()) line(g, Component.literal("Right-click to challenge"), CHALLENGE_Y * g.guiHeight(), SMALL, WHITE, 1, true);
         Net.Camera view = FollowCamera.current();
         if (view.view() == Net.View.OFF) return;
         float y = CARD_Y * g.guiHeight();
@@ -71,6 +74,11 @@ public final class Hud {
             case SPECTATE -> hint(keys.keyAttack.getTranslatedKeyMessage(), "Next player").append("   ").append(hint(keys.keyShift.getTranslatedKeyMessage(), "Free camera"));
             default -> hint(keys.keyAttack.getTranslatedKeyMessage(), "Follow player");
         }, y, SMALL, GRAY, 1, true);
+    }
+
+    public static boolean canChallenge() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.screen == null && mc.player != null && Hub.isChallengeClick(mc.player, mc.crosshairPickEntity) && Hub.holdsLobbyItem(mc.player) && Maps.LOBBY.arena().bounds().contains(mc.player.position());
     }
 
     private static net.minecraft.network.chat.MutableComponent hint(Component key, String action) {

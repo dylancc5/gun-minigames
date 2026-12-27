@@ -12,11 +12,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Everyone carries the tags they pick up and drops them all, plus their own, when they die. The score is what a player is carrying. */
-public final class KillTags extends SoloMode {
+public final class KillConfirm extends SoloMode {
     private final List<Loadout> loadouts = rollLoadouts(rollTier());
     private final Map<UUID, Integer> carrying = new HashMap<>();
 
-    public KillTags(Hub hub, Setup setup) { super(hub, setup); }
+    public KillConfirm(Hub hub, Setup setup) { super(hub, setup); }
 
     @Override protected int goal() { return tuning.tagGoal; }
     @Override protected int minutes() { return tuning.tagMinutes; }

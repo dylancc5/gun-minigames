@@ -38,9 +38,9 @@ def blocks(world):
 def play(g):
     built = [l.split("Built map ")[1] for l in g["Alpha"].log.read_text(errors="replace").splitlines() if "Built map" in l]; g.check("old arenas stay as they are, the rest is built", sorted(b.split()[0] for b in built) == sorted(sys.argv[3].split(",")), built)
     before, now = json.loads(SETTINGS.read_text()), json.loads(CONF.read_text()); g.log("settings changed", {k: (before.get(k), v) for k, v in now.items() if before.get(k) != v}); g.check("settings move to the new defaults", [now[k] for k in ("version", "brToughness", "regenDelayTicks", "regenPerSecond")] == [4, 4.6, 160, 1] and "comebackChance" not in now)
-    a = g["Alpha"]; g.tp("Alpha", .5, 64, 3.5); a("lookat 0.5 66 -9"); time.sleep(1.5); a("shot upgraded_lobby")
-    for i, name in enumerate(("Battle Royale", "Team Deathmatch", "Free for All", "Gun Game", "King of the Hill", "One in the Chamber", "Kill Tags", "Blackout", "1v1 Challenge")):
-        x = -12 + 3 * i; g.tp("Alpha", x + .5, 64, -5); time.sleep(.5); a(f"lookat {x + .5} 65.5 -7.9"); time.sleep(.3); hit = a("useblock"); time.sleep(.7); s = a.state(); g.check(f"{name} button opens", s["screen"] != "", (hit, s["screen"])); a("close"); g.host("games cancel"); time.sleep(.5)
+    a = g["Alpha"]; g.tp("Alpha", .5, 64, 8.5); a("lookat 0.5 66 -9"); time.sleep(1.5); a("shot upgraded_lobby")
+    for x, z, name in BOOTHS:
+        at_booth(g, "Alpha", x, z); hit = a("useblock"); time.sleep(.7); s = a.state(); g.check(f"{name} booth opens", name in s["screen"], (hit, s["screen"])); a("close"); g.host("games cancel"); time.sleep(.5)
     until(lambda: g.in_lobby(["Alpha", "Bravo"]) or g.tp("Alpha", .5, 64, .5), 9, "lobby"); g.host("save-all flush"); time.sleep(2)
     old, new = blocks(SAVE), blocks(FRESH); bad = [(p, old.get(p), new.get(p)) for p in old.keys() | new.keys() if old.get(p) != new.get(p)]; g.check("same lobby as a new world, block for block", len(new) > 1000 and not bad, (len(new), len(bad), bad[:8]))
 

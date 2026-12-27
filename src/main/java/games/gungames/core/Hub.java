@@ -10,6 +10,7 @@ import com.tacz.guns.config.common.AmmoConfig;
 import com.tacz.guns.entity.EntityKineticBullet;
 import games.gungames.guns.GunCatalog;
 import games.gungames.guns.GunRoller;
+import games.gungames.maps.LobbyMap;
 import games.gungames.maps.Maps;
 import games.gungames.modes.Gadgets;
 import games.gungames.modes.Modes;
@@ -19,20 +20,24 @@ import games.gungames.range.RangeMenu;
 import games.gungames.range.Target;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -57,11 +62,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -73,6 +81,8 @@ public final class Hub {
     private record Hit(long tick, UUID attacker, String gun, List<String> attachments, boolean headshot, float multiplier, double distance) { }
     private record HeadDamage(long tick, UUID attacker, float full, float body, float dealt) { }
     private record Later(long at, Runnable run) { }
+    /** @param opponent only for a 1v1 */
+    private record Played(Mode mode, Twist twist, @Nullable ServerPlayer opponent, long at) { }
 
     /** A blast this close to its victim says nothing about a direction. */
     private static final double ON_TOP = 2;
@@ -92,6 +102,8 @@ public final class Hub {
     private final Map<UUID, Hit> lastHit = new HashMap<>();
     private final Map<UUID, HeadDamage> headDamage = new HashMap<>();
     private final Set<UUID> clockSynced = new HashSet<>();
+    private final Map<UUID, Played> played = new HashMap<>();
+    private final LobbyTexts texts;
     private List<Later> later = new ArrayList<>();
     private Tuning tuning = Tuning.load();
     private GunCatalog catalog;
@@ -117,6 +129,8 @@ public final class Hub {
         radar = new Radar(server.overworld());
         range = new Range(this);
         News.post(server.overworld());
+        texts = new LobbyTexts(server.overworld(), this::status, () -> Component.literal(played.isEmpty() ? "" : "PLAY AGAIN"));
+        server.overworld().setBlockAndUpdate(LobbyMap.AGAIN, Blocks.AIR.defaultBlockState());
     }
 
     /** Only an all-air flat world is ours; any other world opened with the mod installed is left alone. */
@@ -144,7 +158,27 @@ public final class Hub {
 
     // ---- starting and finishing ----
 
-    public void choose(ServerPlayer by, Mode mode) {
+    private Component status() {
+        Optional<Match> running = matches.stream().filter(m -> !m.isOver()).findFirst();
+        String text = vote != null ? vote.mode().title + "\nstarts in " + vote.secondsLeft() + "s" : running.map(m -> m.setup().mode().title + "\nin progress").orElse("Pick a mode");
+        return Component.literal(text.toUpperCase(Locale.ROOT)).withStyle(ChatFormatting.YELLOW);
+    }
+
+    /** The mode this player played last, or a rematch after a 1v1. */
+    private void again(ServerPlayer p) {
+        Played last = played.get(p.getUUID());
+        if (matchOf(p).isPresent()) return;
+        if (vote != null) vote.join(p);
+        else if (last == null) tell(p, "You haven't played a match yet.");
+        else if (last.opponent == null) choose(p, last.mode, Via.AGAIN);
+        else if (isBusy(Mode.CHALLENGE)) tell(p, "A match is already running. It ends soon.");
+        else {
+            ServerPlayer to = server.getPlayerList().getPlayer(last.opponent.getUUID());
+            Modes.rematch(this, p, to == null ? last.opponent : to, last.twist);
+        }
+    }
+
+    public void choose(ServerPlayer by, Mode mode, Via via) {
         if (matchOf(by).isPresent()) return;
         if (vote != null) {
             vote.join(by);
@@ -161,14 +195,14 @@ public final class Hub {
             return;
         }
         if (mode == Mode.CHALLENGE) Modes.pickOpponent(this, by);
-        else vote = new Vote(this, mode, rng.fork());
+        else vote = new Vote(this, mode, via, rng.fork());
     }
 
-    void voteFinished(@Nullable Match.Setup result) {
+    void voteFinished(@Nullable Match.Setup result, Via via) {
         vote = null;
         if (result == null) return;
         reloadTuning();
-        Modes.launch(this, result);
+        Modes.launch(this, result, via);
     }
 
     public void reloadTuning() {
@@ -177,13 +211,18 @@ public final class Hub {
         server.getPlayerList().getPlayers().forEach(slide::allow);
     }
 
-    public void start(Match m) {
+    public void start(Match m, Via via) {
         matches.add(m);
         if (m.setup().mode() != Mode.CHALLENGE) m.setup().conditions().apply(server);
-        m.start();
+        m.start(via, m.setup().players().stream().map(p -> played.get(p.getUUID())).filter(Objects::nonNull).mapToLong(l -> (tick - l.at) / 20).min().orElse(-1));
     }
 
     void finished(Match m, List<ServerPlayer> winners) {
+        for (ServerPlayer p : m.players()) {
+            ServerPlayer opponent = m.setup().mode() == Mode.CHALLENGE ? m.setup().players().stream().filter(o -> !o.getUUID().equals(p.getUUID())).findFirst().orElse(null) : null;
+            played.put(p.getUUID(), new Played(m.setup().mode(), m.setup().twist(), opponent, tick));
+        }
+        server.overworld().setBlockAndUpdate(LobbyMap.AGAIN, LobbyMap.AGAIN_BUTTON);
         after(CELEBRATION_TICKS, () -> {
             matches.remove(m);
             if (matches.isEmpty()) {
@@ -197,8 +236,11 @@ public final class Hub {
     public void toLobby(ServerPlayer p) {
         sidebar.hide(p);
         PlayerReset.run(p);
-        Maps.LOBBY.arena().spawns().get(rng.nextInt(Maps.LOBBY.arena().spawns().size())).send(p);
+        List<ServerPlayer> others = idlePlayers().stream().filter(o -> o != p).toList();
+        Maps.LOBBY.arena().spawns().stream().max(Comparator.comparingDouble(s -> others.stream().mapToDouble(o -> o.position().distanceToSqr(s.pos())).min().orElse(0))).orElseThrow().send(p);
         p.getInventory().setItem(0, Menu.icon(Items.COMPASS, "Games", "Right-click to pick a mode"));
+        Played last = played.get(p.getUUID());
+        if (last != null) p.getInventory().setItem(1, Menu.icon(Items.CLOCK, "Play again", last.opponent == null ? last.mode.title : "1v1 against " + last.opponent.getScoreboardName()));
         p.getInventory().selected = 0;
         p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket(0));
     }
@@ -237,6 +279,7 @@ public final class Hub {
         });
         bus.addListener((PlayerEvent.TabListNameFormat e) -> { if (instance != null && e.getEntity() instanceof ServerPlayer p) e.setDisplayName(instance.pings.label(p)); });
         bus.addListener(Hub::onInteractBlock);
+        bus.addListener(Hub::onInteractPlayer);
         bus.addListener((PlayerContainerEvent.Open e) -> {
             if (instance == null || !(e.getEntity() instanceof ServerPlayer p)) return;
             if (e.getContainer() instanceof ChestMenu menu && menu.getContainer() instanceof BlockEntity box) {
@@ -248,6 +291,7 @@ public final class Hub {
             Optional<Match> m = instance.matchOf(p);
             if (m.isEmpty() && instance.vote != null && e.getItemStack().is(Items.COMPASS)) instance.vote.join(p);
             else if (m.isEmpty() && e.getItemStack().is(Items.COMPASS)) (instance.range.has(p) ? new RangeMenu(instance) : new MainMenu(instance)).show(p);
+            else if (m.isEmpty() && e.getItemStack().is(Items.CLOCK)) instance.again(p);
             else if (m.isPresent() && m.get().onUseItem(p, e.getItemStack())) e.setCanceled(true);
         });
         bus.addListener(EventPriority.HIGHEST, Hub::onIncomingDamage);
@@ -317,6 +361,7 @@ public final class Hub {
         radar.tick(tick, matches);
         slide.tick();
         range.onTick();
+        if (tick % LobbyTexts.EVERY == 0) texts.tick();
         if (tick % Pings.EVERY == 0) {
             pings.ask(server.getPlayerList().getPlayers());
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -328,7 +373,17 @@ public final class Hub {
     }
 
     private static void onInteractBlock(PlayerInteractEvent.RightClickBlock e) {
+        if (e.getLevel().isClientSide() && holdsLobbyItem(e.getEntity()) && Maps.LOBBY.reacts(e.getPos())) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+        }
         if (instance == null || !(e.getEntity() instanceof ServerPlayer p) || p.isCreative()) return;
+        if (Maps.LOBBY.isAgain(e.getPos()) && instance.matchOf(p).isEmpty()) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            instance.again(p);
+            return;
+        }
         if (Maps.LOBBY.isRangeDoor(e.getPos()) && instance.matchOf(p).isEmpty()) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.SUCCESS);
@@ -339,7 +394,33 @@ public final class Hub {
         if (mode == null || instance.matchOf(p).isPresent()) return;
         e.setCanceled(true);
         e.setCancellationResult(InteractionResult.SUCCESS);
-        instance.choose(p, mode);
+        instance.choose(p, mode, Via.BOOTH);
+    }
+
+    /** The compass and the Play again clock. A click they are part of must end on the client too, or it goes on to use the item. */
+    public static boolean holdsLobbyItem(Player p) {
+        ItemStack held = p.getMainHandItem();
+        return (held.is(Items.COMPASS) || held.is(Items.CLOCK)) && held.has(DataComponents.CUSTOM_NAME);
+    }
+
+    /** Someone standing inside you is always under the crosshair, so that doesn't count. The clock keeps its own meaning. */
+    public static boolean isChallengeClick(Player by, @Nullable Entity target) {
+        return target instanceof Player && !by.getMainHandItem().is(Items.CLOCK) && !by.getBoundingBox().intersects(target.getBoundingBox());
+    }
+
+    private static void onInteractPlayer(PlayerInteractEvent.EntityInteract e) {
+        if (!isChallengeClick(e.getEntity(), e.getTarget()) || e.getHand() != InteractionHand.MAIN_HAND) return;
+        if (e.getLevel().isClientSide()) {
+            if (!holdsLobbyItem(e.getEntity())) return;
+        } else {
+            if (instance == null || !(e.getEntity() instanceof ServerPlayer p) || !(e.getTarget() instanceof ServerPlayer to)) return;
+            if (instance.matchOf(p).isPresent() || instance.matchOf(to).isPresent() || instance.range.has(p)) return;
+            if (instance.vote != null) instance.vote.join(p);
+            else if (instance.isBusy(Mode.CHALLENGE)) tell(p, "A match is already running. It ends soon.");
+            else Modes.askToFight(instance, p, to);
+        }
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     /** TaCZ syncs a guest's clock during login, before the guest can answer, and then refuses their first shot as too old. */

@@ -69,7 +69,7 @@ public final class Tuning {
     public int chamberMinutes = 5;
     /** How long an empty gun waits for its next bullet. */
     public int chamberBulletSeconds = 7;
-    /** Tags to hold at once in kill tags. */
+    /** Tags to hold at once in kill confirm. */
     public int tagGoal = 10;
     public int tagMinutes = 5;
     public int blackoutKills = 15;

@@ -13,9 +13,9 @@ def screen(g):
     a = g[A]; a("lanscreen"); time.sleep(.5); w = a("widgets"); a("shot net_lan"); g.check("the port is filled in", "box=25565;" in w and "Public address: OFF" in w, w)
     a("widget Public address"); time.sleep(.2); g.check("the switch turns on", "Public address: ON" in a("widgets")); a("lanscreen"); time.sleep(.3); g.check("and stays on while the game runs", "Public address: ON" in a("widgets")); a("widget Public address"); time.sleep(.2); g.check("and off again", "Public address: OFF" in a("widgets")); a("close")
 def news(g):
-    g.tp(A, -8.5, 64, 6.5); time.sleep(.5); g[A]("lookat -8.5 67 11"); time.sleep(.6); g[A]("shot net_news"); text = " ".join(g.host(f"data get block -9 {y} 10 front_text.messages") for y in (68, 67, 66, 65))
+    g.tp(A, -6.5, 64, 14.5); time.sleep(.5); g[A]("lookat -6.5 66.5 17.9"); time.sleep(.6); g[A]("shot net_news"); text = " ".join(g.host(f"data get block {x} {y} 17 front_text.messages") for x, y in ((-7, 67), (-6, 66), (-7, 66), (-8, 66)))
     want = [l for l in (ROOT / "src/main/resources/gungames/news.txt").read_text().splitlines() if l.strip()]; g.check("the board has the version and the changes", re.search(r"^mod_version=(.+)$", (ROOT / "gradle.properties").read_text(), re.M)[1] in text and all(w.split()[0] in text for w in want), text)
-    g.tp(A, 3.5, 64, 2.5); time.sleep(.4); g[A]("lookat -8.5 65.5 11"); time.sleep(.5); g[A]("shot net_lobby")
+    g.tp(A, 0.5, 64, 8.5); time.sleep(.4); g[A]("lookat 0.5 65.5 17"); time.sleep(.5); g[A]("shot net_lobby")
 def log(g): return g[A].log.read_text(errors="replace")
 def address(g): return (m := re.search(r"hosted on domain \[(\S+?)\]", log(g))) and m[1]
 def private(g): time.sleep(8); g.check("no public address, and no contact with e4mc, unless it's switched on", not address(g) and "broker req" not in log(g), address(g))

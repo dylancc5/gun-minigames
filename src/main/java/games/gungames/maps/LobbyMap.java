@@ -4,161 +4,165 @@ import games.gungames.core.Arena;
 import games.gungames.core.Mode;
 import games.gungames.core.Spot;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import static net.minecraft.core.Direction.EAST;
 import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.SOUTH;
-import static net.minecraft.core.Direction.WEST;
 
-/** Roof garden above the city: a row of game stations to the north, a lounge under a pergola to the south. */
+/** Roof garden above the city: eight booths in a horseshoe around the arrival spot, with the range, news and high scores at its open end. */
 public final class LobbyMap implements GameMap {
-    private static final int Y = 64, Z = -9, R = 12, W = 14, H = 10;
+    private static final int Y = 64, W = 15, NORTH_EDGE = -15, SOUTH_EDGE = 19, H = 10, BOARD_Z = 18, BOARD_X = 7;
+    private static final double PLAZA = 13.2;
+    private static final BlockPos RANGE = new BlockPos(0, Y, 16);
+    /** From the left end to the right one, in the order of the modes. */
+    private static final List<BlockPos> BOOTHS = List.of(booth(-11, -2), booth(-9, -6), booth(-6, -9), booth(-2, -11), booth(2, -11), booth(6, -9), booth(9, -6), booth(11, -2));
 
-    private record Station(Block panel, Block dark, Block emblem, String line1, String line2) { }
+    private record Look(Block floor, Block emblem, String name) { }
 
-    private final Arena arena = new Arena("lobby", "Lobby", "", Items.COMPASS, new AABB(-W, Y - 1, -R, W + 1, Y + H, R + 1),
-            List.of(new Spot(0.5, Y, -0.5, 180), new Spot(-1.5, Y, 0.5, 180), new Spot(2.5, Y, 0.5, 180), new Spot(-3.5, Y, -0.5, 180), new Spot(4.5, Y, -0.5, 180)));
+    private static final Look RANGE_LOOK = new Look(Blocks.GRAY_CONCRETE, Blocks.TARGET, "SHOOTING\nRANGE");
+
+    private final Arena arena = new Arena("lobby", "Lobby", "", Items.COMPASS, new AABB(-W, Y - 1, NORTH_EDGE, W + 1, Y + H, SOUTH_EDGE + 1),
+            List.of(new Spot(0.5, Y, 8.5, 180), new Spot(-1.5, Y, 9.5, 180), new Spot(2.5, Y, 9.5, 180), new Spot(-0.5, Y, 10.5, 180), new Spot(1.5, Y, 10.5, 180)));
 
     @Override public Arena arena() { return arena; }
-    @Override public int version() { return 8; }
+    @Override public int version() { return 10; }
 
-    public static final BlockPos TODAY = new BlockPos(8, Y + 3, 10), ALL_TIME = new BlockPos(9, Y + 3, 10), NEWS = new BlockPos(-9, Y + 4, 10);
+    public static final BlockPos TODAY = new BlockPos(BOARD_X - 1, Y + 3, BOARD_Z - 1), ALL_TIME = new BlockPos(BOARD_X + 1, Y + 3, BOARD_Z - 1), NEWS = new BlockPos(-BOARD_X, Y + 3, BOARD_Z - 1);
 
-    public boolean isRangeDoor(BlockPos p) { return Math.abs(p.getX() - 12) <= 1 && p.getZ() >= 10 && p.getZ() <= 11 && p.getY() >= Y && p.getY() <= Y + 3; }
+    /** Where the Play again button goes once there is something to play again. */
+    public static final BlockPos AGAIN = new BlockPos(0, Y + 1, -1);
+    public static final BlockState AGAIN_BUTTON = Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR);
+    public static final Vec3 STATUS = AGAIN.getBottomCenter().add(0, 3.4, 0), AGAIN_TEXT = AGAIN.getBottomCenter().add(0, 0.6, 0);
+    /** The floating names of the booths. */
+    public static final Map<Vec3, String> NAMES = names();
 
-    private static int buttonX(Mode m) { return -12 + m.ordinal() * 3; }
+    private static Map<Vec3, String> names() {
+        Map<Vec3, String> out = new HashMap<>();
+        for (int i = 0; i < BOOTHS.size(); i++) out.put(above(BOOTHS.get(i)), look(Mode.values()[i]).name);
+        out.put(above(RANGE), RANGE_LOOK.name);
+        return Map.copyOf(out);
+    }
 
-    /** The mode whose panel, sign or button is at this position. */
+    private static Vec3 above(BlockPos booth) { return booth.getBottomCenter().add(0, 3, 0); }
+    private static BlockPos booth(int x, int z) { return new BlockPos(x, Y, z); }
+    private static boolean isBooth(BlockPos booth, BlockPos p) { return Math.abs(p.getX() - booth.getX()) <= 1 && Math.abs(p.getZ() - booth.getZ()) <= 1 && p.getY() >= Y - 1 && p.getY() <= Y + 3; }
+
+    public boolean isRangeDoor(BlockPos p) { return isBooth(RANGE, p); }
+    public boolean isAgain(BlockPos p) { return p.equals(AGAIN); }
+    /** Whether right-clicking this block does something in the lobby. */
+    public boolean reacts(BlockPos p) { return isAgain(p) || isRangeDoor(p) || modeAt(p) != null; }
+
+    /** The mode whose booth is at this position. */
     public @Nullable Mode modeAt(BlockPos pos) {
-        for (Mode m : Mode.values()) {
-            if (Math.abs(pos.getX() - buttonX(m)) <= 1 && pos.getZ() >= Z && pos.getZ() <= Z + 1 && pos.getY() >= Y && pos.getY() <= Y + 3) return m;
-        }
+        for (int i = 0; i < BOOTHS.size(); i++) if (isBooth(BOOTHS.get(i), pos)) return Mode.values()[i];
         return null;
     }
 
-    private static Station station(Mode m) {
+    private static Look look(Mode m) {
         return switch (m) {
-            case BATTLE_ROYALE -> new Station(Blocks.PURPLE_CONCRETE, Blocks.PURPLE_TERRACOTTA, Blocks.AMETHYST_BLOCK, "BATTLE", "ROYALE");
-            case TEAM_DEATHMATCH -> new Station(Blocks.RED_CONCRETE, Blocks.RED_TERRACOTTA, Blocks.REDSTONE_BLOCK, "TEAM", "DEATHMATCH");
-            case FREE_FOR_ALL -> new Station(Blocks.ORANGE_CONCRETE, Blocks.ORANGE_TERRACOTTA, Blocks.COPPER_BLOCK, "FREE", "FOR ALL");
-            case GUN_GAME -> new Station(Blocks.YELLOW_CONCRETE, Blocks.YELLOW_TERRACOTTA, Blocks.GOLD_BLOCK, "GUN", "GAME");
-            case KING_OF_THE_HILL -> new Station(Blocks.LIGHT_BLUE_CONCRETE, Blocks.CYAN_TERRACOTTA, Blocks.DIAMOND_BLOCK, "KING OF", "THE HILL");
-            case ONE_IN_THE_CHAMBER -> new Station(Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA, Blocks.IRON_BLOCK, "ONE IN THE", "CHAMBER");
-            case KILL_TAGS -> new Station(Blocks.PINK_CONCRETE, Blocks.PINK_TERRACOTTA, Blocks.CHERRY_PLANKS, "KILL", "TAGS");
-            case BLACKOUT -> new Station(Blocks.BLACK_CONCRETE, Blocks.BLACK_TERRACOTTA, Blocks.OBSIDIAN, "BLACKOUT", "");
-            case CHALLENGE -> new Station(Blocks.LIME_CONCRETE, Blocks.GREEN_TERRACOTTA, Blocks.EMERALD_BLOCK, "1v1", "CHALLENGE");
+            case BATTLE_ROYALE -> new Look(Blocks.PURPLE_CONCRETE, Blocks.AMETHYST_BLOCK, "BATTLE\nROYALE");
+            case TEAM_DEATHMATCH -> new Look(Blocks.RED_CONCRETE, Blocks.REDSTONE_BLOCK, "TEAM\nDEATHMATCH");
+            case FREE_FOR_ALL -> new Look(Blocks.ORANGE_CONCRETE, Blocks.WAXED_COPPER_BLOCK, "FREE\nFOR ALL");
+            case GUN_GAME -> new Look(Blocks.YELLOW_CONCRETE, Blocks.GOLD_BLOCK, "GUN\nGAME");
+            case KING_OF_THE_HILL -> new Look(Blocks.LIGHT_BLUE_CONCRETE, Blocks.DIAMOND_BLOCK, "KING OF\nTHE HILL");
+            case ONE_IN_THE_CHAMBER -> new Look(Blocks.WHITE_CONCRETE, Blocks.IRON_BLOCK, "ONE IN THE\nCHAMBER");
+            case KILL_CONFIRM -> new Look(Blocks.PINK_CONCRETE, Blocks.CHERRY_PLANKS, "KILL\nCONFIRM");
+            case BLACKOUT -> new Look(Blocks.BLACK_CONCRETE, Blocks.OBSIDIAN, "BLACKOUT");
+            case CHALLENGE -> throw new IllegalArgumentException("1v1s have no booth");
         };
     }
 
     @Override public void build(Brush world) {
         Brush b = world.at(0, Y, 0);
-        Building.skyline(b, R, 12);
-        Building.solid(b.at(-W, -41, -R), 2 * W + 1, 2 * R + 1, 8, Building.OFFICE, Building.Front.WINDOWS, 6);
-        b.clear(-W, -1, -R, W, H, R);
-        deck(b);
-        for (Mode m : Mode.values()) booth(b.at(buttonX(m), 0, Z), station(m));
-        canopy(b);
-        lounge(b);
+        Building.skyline(b.at(0, 0, (NORTH_EDGE + SOUTH_EDGE) / 2), SOUTH_EDGE, 12);
+        Building.solid(b.at(-W, -41, NORTH_EDGE), 2 * W + 1, SOUTH_EDGE - NORTH_EDGE + 1, 8, Building.OFFICE, Building.Front.WINDOWS, 6);
+        b.clear(-W, -1, NORTH_EDGE, W, H, SOUTH_EDGE);
+        roof(b);
         garden(b);
-        rangeDoor(b);
-        newsWall(b.at(-9, 0, 11));
-        b.ambient(-W + 1, 0, -R + 4, W - 1, 5, R - 1, 11, 4);
-        b.enclose(-W, 0, -R, W, H, R);
+        lounge(b);
+        mirror(b);
+        for (int i = 0; i < BOOTHS.size(); i++) booth(world.at(BOOTHS.get(i).getX(), Y, BOOTHS.get(i).getZ()), look(Mode.values()[i]));
+        booth(world.at(RANGE.getX(), Y, RANGE.getZ()), RANGE_LOOK);
+        middle(b.at(0, 0, -1));
+        boards(b);
+        b.ambient(-W + 1, 0, NORTH_EDGE + 1, W - 1, 5, SOUTH_EDGE - 1, 11, 4);
+        b.enclose(-W, 0, NORTH_EDGE, W, H, SOUTH_EDGE);
     }
 
-    private void deck(Brush b) {
-        b.fill(-W, -1, -R, W, -1, R, (x, y, z) -> (Math.floorMod(x, 4) == 2 || Math.floorMod(z, 4) == 2 ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE).defaultBlockState());
-        b.walls(-W, 0, -R, W, 0, R, Blocks.SMOOTH_QUARTZ);
-        b.fill(-W, 1, R, W, 1, R, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE);
-        for (int x : new int[]{-W, W}) b.fill(x, 1, -R + 6, x, 1, R, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE);
-        for (int x = -W; x <= W; x += 7) for (int z = -R; z <= R; z += 6) if (Math.abs(x) == W || z == R) b.set(x, 1, z, Blocks.SMOOTH_QUARTZ);
+    private static boolean isPaved(int x, int z) { return Math.hypot(x, z) <= PLAZA || Math.abs(x) <= 3 && z > 0 || z >= 14; }
+
+    private void roof(Brush b) {
+        b.fill(-W, -1, NORTH_EDGE, W, -1, SOUTH_EDGE, (x, y, z) -> {
+            double away = Math.hypot(x, z);
+            if (!isPaved(x, z)) return Blocks.GRASS_BLOCK.defaultBlockState();
+            return (away > PLAZA - 1 && away <= PLAZA && !(Math.abs(x) <= 3 && z > 0) ? Blocks.POLISHED_ANDESITE : Blocks.SMOOTH_STONE).defaultBlockState();
+        });
+        b.walls(-W, 0, NORTH_EDGE, W, 0, SOUTH_EDGE, Blocks.SMOOTH_QUARTZ);
+        b.walls(-W, 1, NORTH_EDGE, W, 1, SOUTH_EDGE, Blocks.LIGHT_BLUE_STAINED_GLASS_PANE);
     }
 
-    private void booth(Brush s, Station t) {
-        s.fill(-1, 0, 0, 1, 3, 0, t.panel);
-        s.fill(-1, 0, 0, 1, 0, 0, t.dark);
-        s.set(0, 1, 0, t.emblem);
-        s.set(0, 1, 1, Blocks.POLISHED_BLACKSTONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.WALL).setValue(ButtonBlock.FACING, SOUTH));
-        s.sign(0, 2, 1, SOUTH, DyeColor.WHITE, "", t.line1, t.line2);
-        s.fill(-1, -1, 1, 1, -1, 4, t.panel);
-        s.fill(-1, -1, 5, 1, -1, 5, t.dark);
-        s.set(0, 4, 1, States.LAMP);
-        s.set(0, 3, 2, States.light(12));
-    }
-
-    private void canopy(Brush b) {
-        b.fill(-W + 1, 0, -R + 1, W - 1, 3, Z - 1, Blocks.POLISHED_DEEPSLATE);
-        for (int x : new int[]{-W + 1, W - 1}) {
-            b.fill(x, 0, Z, x, 3, Z + 1, Blocks.STRIPPED_DARK_OAK_LOG);
-            b.fill(x, 0, Z + 2, x, 0, Z + 2, Blocks.POLISHED_BLACKSTONE_WALL);
-            b.set(x, 1, Z + 2, States.LANTERN);
-        }
-        for (int x = -W + 1; x < W; x++) {
-            if (Math.floorMod(x, 3) != 0) b.set(x, 4, Z + 1, Blocks.DARK_OAK_PLANKS);
-            b.set(x, 4, Z + 2, States.stair(Blocks.DARK_OAK_STAIRS, NORTH));
-            b.set(x, 5, Z + 1, States.leaves(Noise.at(x, 0, 0, 3) < 0.3 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES));
-        }
-        for (int x : new int[]{-W + 1, W - 1}) b.set(x, 4, Z + 1, Blocks.DARK_OAK_PLANKS);
-        b.fill(-W + 1, 4, -R + 1, W - 1, 4, Z, Blocks.DARK_OAK_PLANKS);
-    }
-
-    /** Wooden terrace with sofas around a low table, under beams with hanging lanterns. */
-    private void lounge(Brush b) {
-        b.fill(-6, 0, 6, 6, 0, R - 1, (x, y, z) -> (Math.floorMod(x, 3) == 0 ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS).defaultBlockState());
-        b.fill(-6, 0, 5, 6, 0, 5, Blocks.SPRUCE_SLAB);
-        for (int x : new int[]{-6, 6}) for (int z : new int[]{6, R - 1}) b.fill(x, 1, z, x, 4, z, Blocks.STRIPPED_DARK_OAK_LOG);
-        for (int z : new int[]{6, R - 1}) b.fill(-7, 5, z, 7, 5, z, States.axis(Blocks.STRIPPED_DARK_OAK_LOG, Axis.X));
-        for (int x = -6; x <= 6; x += 2) b.fill(x, 6, 5, x, 6, R - 1, Blocks.DARK_OAK_SLAB);
-        for (int x : new int[]{-3, 0, 3}) {
-            b.fill(x, 5, 8, x, 5, 8, Blocks.CHAIN);
-            b.set(x, 6, 8, Blocks.DARK_OAK_PLANKS);
-            b.set(x, 4, 8, States.HANGING_LANTERN);
-        }
-        b.fill(-3, 1, 10, 3, 1, 10, States.stair(Blocks.WARPED_STAIRS, SOUTH));
-        b.fill(-4, 1, 8, -4, 1, 9, States.stair(Blocks.WARPED_STAIRS, WEST));
-        b.fill(4, 1, 8, 4, 1, 9, States.stair(Blocks.WARPED_STAIRS, EAST));
-        b.fill(-1, 1, 8, 1, 1, 8, States.slabTop(Blocks.DARK_OAK_SLAB));
-        b.set(-1, 2, 8, States.LANTERN);
-        Street.planter(b.at(-5, 1, R - 1), 11, Blocks.OAK_LEAVES);
-    }
-
-    /** The way to the shooting range, with the high scores next to it. */
-    private void rangeDoor(Brush b) {
-        booth(b.at(12, 0, 11).facing(SOUTH), new Station(Blocks.GRAY_CONCRETE, Blocks.BLACK_CONCRETE, Blocks.TARGET, "SHOOTING", "RANGE"));
-        RangeMap.scoreWall(b.at(8, 0, 11));
-    }
-
-    private void newsWall(Brush b) {
-        b.fill(-1, 0, 0, 1, 5, 0, Blocks.GRAY_CONCRETE);
-        for (int y : new int[]{1, 2, 3, 4}) b.sign(0, y, -1, NORTH, DyeColor.WHITE);
-        b.set(0, 5, -1, States.LAMP);
-    }
-
+    /** Hedges behind the booths, planters where two more booths could go, and a tree in each corner. West half only. */
     private void garden(Brush b) {
-        for (int side : new int[]{-1, 1}) {
-            Brush g = b.at(side * (W - R), 0, 0);
-            g.fill(side * 11, -1, 0, side * 8, -1, 4, Blocks.GRASS_BLOCK);
-            Street.tree(g.at(side * 9, 0, 3), side < 0 ? Blocks.CHERRY_LOG : Blocks.BIRCH_LOG, side < 0 ? Blocks.CHERRY_LEAVES : Blocks.BIRCH_LEAVES, 5 + side);
-            if (side < 0) {
-                Street.planter(g.at(-11, 0, 8), 3, Blocks.AZALEA_LEAVES);
-                Street.bench(g.at(-9, 0, 6));
+        for (int x = -W + 1; x <= 0; x++)
+            for (int z = NORTH_EDGE + 1; z <= 5; z++) {
+                double away = Math.hypot(x, z);
+                if (away > PLAZA && away <= PLAZA + 2) b.fill(x, 0, z, x, 1, z, States.leaves(Noise.at(x, 0, z, 3) < 0.25 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES));
             }
-            for (int[] f : new int[][]{{10, 1}, {11, 3}, {8, 1}, {11, 0}, {10, 4}}) g.set(side * f[0], 0, f[1], f[1] % 2 == 0 ? Blocks.PINK_TULIP : Blocks.OXEYE_DAISY);
-            Street.lamp(g.at(side * 11, 0, -3).facing(side < 0 ? EAST : WEST));
+        b.fill(-12, 0, 1, -10, 0, 3, Blocks.SPRUCE_PLANKS);
+        b.fill(-12, 1, 1, -10, 1, 3, States.leaves(Blocks.FLOWERING_AZALEA_LEAVES));
+        Street.tree(b.at(-11, 0, 10), Blocks.CHERRY_LOG, Blocks.CHERRY_LEAVES, 5);
+        Street.tree(b.at(-13, 0, -13), Blocks.CHERRY_LOG, Blocks.CHERRY_LEAVES, 4);
+        for (int[] f : new int[][]{{-8, 12}, {-13, 8}, {-9, 11}, {-13, 12}}) b.set(f[0], 0, f[1], f[1] % 2 == 0 ? Blocks.PINK_TULIP : Blocks.OXEYE_DAISY);
+    }
+
+    private void lounge(Brush b) {
+        b.fill(-13, 0, 17, -11, 0, 17, States.stair(Blocks.WARPED_STAIRS, SOUTH));
+        b.set(-4, 0, 14, Blocks.POLISHED_BLACKSTONE_WALL);
+        b.set(-4, 1, 14, States.LANTERN);
+    }
+
+    private void mirror(Brush b) {
+        for (int x = 1; x <= W; x++)
+            for (int z = NORTH_EDGE; z <= SOUTH_EDGE; z++)
+                for (int y = -1; y < H; y++) b.set(x, y, z, b.get(-x, y, z).mirror(Mirror.FRONT_BACK));
+    }
+
+    /** The same from every side, so it can stand anywhere on the curve. */
+    private void booth(Brush b, Look look) {
+        b.fill(-1, -1, -1, 1, -1, 1, look.floor);
+        b.set(0, 0, 0, Blocks.POLISHED_DEEPSLATE);
+        b.set(0, 1, 0, look.emblem);
+        b.set(0, 2, 0, Blocks.DARK_OAK_SLAB);
+        b.set(0, 4, 0, States.light(12));
+    }
+
+    /** Low enough to see the booths behind it. */
+    private void middle(Brush b) {
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) if (Math.hypot(x, z) < 2.5) b.set(x, -1, z, Blocks.POLISHED_DEEPSLATE);
+        b.set(0, 0, 0, Blocks.POLISHED_DEEPSLATE);
+    }
+
+    private void boards(Brush b) {
+        for (int side : new int[]{-1, 1}) {
+            b.fill(side * BOARD_X - 2, 0, BOARD_Z, side * BOARD_X + 2, 4, BOARD_Z, Blocks.POLISHED_DEEPSLATE);
+            b.fill(side * BOARD_X - 2, 4, BOARD_Z - 1, side * BOARD_X + 2, 4, BOARD_Z - 1, Blocks.DARK_OAK_SLAB);
         }
-        b.fill(-1, -2, 1, 1, -2, 3, Blocks.SEA_LANTERN);
-        b.fill(-1, -1, 1, 1, -1, 3, Blocks.WATER);
-        b.walls(-2, -1, 0, 2, -1, 4, Blocks.DARK_PRISMARINE);
+        b.sign(-BOARD_X, 3, BOARD_Z - 1, NORTH, DyeColor.WHITE);
+        for (int x = -1; x <= 1; x++) b.sign(-BOARD_X + x, 2, BOARD_Z - 1, NORTH, DyeColor.WHITE);
+        for (int x : new int[]{-1, 1}) for (int y = 1; y <= 3; y++) b.sign(BOARD_X + x, y, BOARD_Z - 1, NORTH, DyeColor.YELLOW);
     }
 }

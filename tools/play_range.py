@@ -6,7 +6,7 @@ RX = 1800; T = "gungames:target"
 GUN_TYPES, ATTACHMENTS, CHALLENGE, GAMES, LEAVE = 10, 12, 14, 16, 26
 def here(g, n): s = g[n].state(); return abs(s["x"] - RX) < 14 and s["z"] > 38
 def go(g, n):
-    g[n]("use"); until(lambda: "Pick a mode" in g[n].state()["screen"], 4, "menu"); g[n]("click 22"); until(lambda: here(g, n) and g.gun_id(n), 4, "range"); time.sleep(.6)
+    g[n]("use"); until(lambda: "Pick a mode" in g[n].state()["screen"], 4, "menu"); g[n](f"click {MENU['range']}"); until(lambda: here(g, n) and g.gun_id(n), 4, "range"); time.sleep(.6)
 def menu(g, n, *slots):
     g[n]("slot 8"); time.sleep(.3); g[n]("use")
     for s in slots: until(lambda: g[n].state().get("slots"), 4, "range menu"); time.sleep(.25); g[n](f"click {s}")
@@ -38,7 +38,7 @@ def shoot_at(g, n, near, head=False):
     g[n]("aim false"); return float(new[-1].split()[0]) if new else None
 
 def practice(g):
-    g.host(f"tp {B} 12.5 64 8.5 0 0"); time.sleep(.6); g[B]("lookat 12.5 65.5 10.9"); time.sleep(.4); hit = g[B]("useblock"); until(lambda: here(g, B), 4, "the button in the lobby"); time.sleep(.8); g.check("the lobby button leads to the range", True, hit)
+    g.host(f"tp {B} 0.5 64 13.5 0 0"); time.sleep(.6); g[B]("lookat 0.5 65.5 16.5"); time.sleep(.4); hit = g[B]("useblock"); until(lambda: here(g, B), 4, "the button in the lobby"); time.sleep(.8); g.check("the lobby button leads to the range", True, hit)
     g.check("five targets are up", targets(g) == 5, targets(g)); ten = (1794.5, 30.5); was = g[B].state()["ammo"]; body = shoot_at(g, B, ten); g.check("a guest's first shot ever counts", body and g[B].state()["ammo"] == was - 1, (body, was, g[B].state()["lastShot"])); g[B]("shot range_hit")
     head = shoot_at(g, B, ten, True); g.check("headshots do more", head > body, (body, head)); far = shoot_at(g, B, (1803.5, -34.5)); g.check("75 m can be hit, for less", far and far <= body, far); g[B]("shot range_far")
     hits = 0
@@ -65,18 +65,18 @@ def run_challenge(g, n, seconds=66, during=None):
 def challenge(g):
     g.host("rangeday 20900"); go(g, B); go(g, C); menu(g, B, CHALLENGE); time.sleep(1); daily = g.gun_id(B); g.check("everyone gets the gun of the day", daily and daily in board_gun(g, daily), daily); g[B]("shot challenge_start"); menu(g, C, CHALLENGE); time.sleep(.4); g.check("one at a time", g.gun_id(C) != daily and g.gun_id(B) == daily, g.gun_id(C)); time.sleep(2.2); g.check("three targets", targets(g) == 3, targets(g))
     for _ in range(12): aim(g, C, (RX, 20)); g[C]("shoot 6"); time.sleep(.35)
-    g[B]("shot challenge_run"); g.host("rangeday 20900"); menu(g, B, LEAVE); time.sleep(.6); g.check("leaving stops the run and brings practice back", targets(g) == 5 and g.in_lobby([B]), targets(g)); g.check("someone else's hits scored nothing", not any(re.match(r"1 ", l) for l in board(g, 8, 10)), board(g, 8, 10))
-    go(g, B); took = run_challenge(g, B); time.sleep(.6); lines = board(g, 8, 10); ever = board(g, 9, 10); g[B]("shot challenge_end"); points = int(re.search(r"1 Bravo (\d+)", " ".join(lines))[1]) if "Bravo" in " ".join(lines) else 0
+    g[B]("shot challenge_run"); g.host("rangeday 20900"); menu(g, B, LEAVE); time.sleep(.6); g.check("leaving stops the run and brings practice back", targets(g) == 5 and g.in_lobby([B]), targets(g)); g.check("someone else's hits scored nothing", not any(re.match(r"1 ", l) for l in board(g, 6, 17)), board(g, 6, 17))
+    go(g, B); took = run_challenge(g, B); time.sleep(.6); lines = board(g, 6, 17); ever = board(g, 8, 17); g[B]("shot challenge_end"); points = int(re.search(r"1 Bravo (\d+)", " ".join(lines))[1]) if "Bravo" in " ".join(lines) else 0
     g.check("a run lasts 60 s", 58 < took < 62.5, round(took, 1)); g.check("the score is on the wall", points >= 100 and points % 50 == 0, lines); g.check("and on the all-time board, in the lobby and at the range", f"Bravo {points}" in " ".join(ever) and board(g, 1799, 49) == lines and board(g, 1800, 49) == ever, ever); g.check("the practice gun comes back", g.gun_id(B) != daily and targets(g) == 5, g.gun_id(B))
-    g.host("rangeday 20901"); time.sleep(.5); after = board(g, 8, 10); g.check("a new day has a new gun and an empty board", after[1:4] != lines[1:4] and not any("Bravo" in l for l in after), after); g.check("all-time scores stay", board(g, 9, 10) == ever)
+    g.host("rangeday 20901"); time.sleep(.5); after = board(g, 6, 17); g.check("a new day has a new gun and an empty board", after[1:4] != lines[1:4] and not any("Bravo" in l for l in after), after); g.check("all-time scores stay", board(g, 8, 17) == ever)
     names = set()
-    for d in range(20900, 20950): g.host(f"rangeday {d}"); time.sleep(.12); names.add(" ".join(board(g, 8, 10)[1:4]))
+    for d in range(20900, 20950): g.host(f"rangeday {d}"); time.sleep(.12); names.add(" ".join(board(g, 6, 17)[1:4]))
     g.check("50 days, hardly a repeat", len(names) >= 40, len(names)); g.host("rangeday 20901"); time.sleep(.3)
     (ROOT / "run/clientAlpha/range_board.json").write_text(json.dumps(ever))
 def board_gun(g, daily): return daily
 
 def scores(g):
-    ever = json.loads((ROOT / "run/clientAlpha/range_board.json").read_text()); g.check("scores survive a restart", board(g, 9, 10) == ever and "Bravo" in " ".join(ever), board(g, 9, 10)); g.host(f"tp {A} 9 64 6 0 -5"); time.sleep(1.5); g[A]("shot range_wall")
+    ever = json.loads((ROOT / "run/clientAlpha/range_board.json").read_text()); g.check("scores survive a restart", board(g, 8, 17) == ever and "Bravo" in " ".join(ever), board(g, 8, 17)); g.host(f"tp {A} 9 64 6 0 -5"); time.sleep(1.5); g[A]("shot range_wall")
 
 def pulled(g):
     go(g, B); menu(g, B, CHALLENGE); time.sleep(4); g.menu(A, "ffa"); until(lambda: all("vote" in g[n].state()["screen"] for n in NAMES), 5, "the vote reaches the range"); g.ready(*NAMES); until(lambda: g[B].state()["x"] < 1700 or g[B].state()["x"] > 1900, 8, "match start"); time.sleep(.6); close_all(g)

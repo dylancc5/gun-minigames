@@ -267,6 +267,7 @@ final class ClientHarness {
         o.addProperty("dim", me.level().dimension().location().toString());
         var held = me.getMainHandItem();
         o.addProperty("held", held.getHoverName().getString());
+        o.addProperty("canChallenge", Hud.canChallenge());
         IGun gun = IGun.getIGunOrNull(held);
         if (gun != null) {
             o.addProperty("gun", gun.getGunId(held).toString());

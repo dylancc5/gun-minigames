@@ -3,11 +3,17 @@ import re, traceback, zipfile
 from harness import *
 from lag import slow
 
-MENU = dict(br=9, tdm=10, ffa=11, gungame=12, king=13, chamber=14, tags=15, blackout=16, challenge=17)
+MENU = dict(br=1, tdm=3, ffa=5, gungame=7, king=10, chamber=12, confirm=14, blackout=16, challenge=20, range=24)
 RED, ANY, BLUE = 18, 19, 20
 READY, SIT_OUT, GUARDS = 22, 26, 18
 RIFLES = ["tacz:ak47", "tacz:m4a1", "tacz:hk416d", "tacz:scar_l", "tacz:g36k", "tacz:hk_mp5a5", "tacz:ump45", "tacz:aug", "tacz:qbz_95", "tacz:ak12"]
 PISTOLS = ["tacz:glock_17", "tacz:cz75", "tacz:m1911", "tacz:p320", "tacz:m9a4", "tacz:hk_mk23"]
+
+BOOTHS = [(-11, -2, "Battle Royale"), (-9, -6, "Team Deathmatch"), (-6, -9, "Free for All"), (-2, -11, "Gun Game"),
+          (2, -11, "King of the Hill"), (6, -9, "One in the Chamber"), (9, -6, "Kill Confirm"), (11, -2, "Blackout")]
+def at_booth(g, name, x, z):
+    """In front of a lobby booth and looking at it."""
+    near = 1 - 2.7 / (x * x + z * z) ** .5; g.tp(name, round(x * near, 2) + .5, 64, round(z * near, 2) + .5); time.sleep(.5); g[name](f"lookat {x + .5} 65.5 {z + .5}"); time.sleep(.3)
 
 def types():
     """Every gun id in the TaCZ jar and its type."""
@@ -85,7 +91,7 @@ class Lan:
             inv = self.host(f"data get entity {n} Inventory")
             speed = self.host(f"attribute {n} minecraft:generic.movement_speed get")
             inert = self.host(f"data get entity {n} Invulnerable")
-            self.check(f"{n} clean in lobby", inv.count("Slot:") == 1 and "compass" in inv and speed.endswith(" 0.10000000149011612") and "0b" in inert, f"{speed} | {inert[-3:]} | {inv.count('Slot:')} item")
+            self.check(f"{n} clean in lobby", inv.count("Slot:") == 1 + ("Play again" in inv) and "compass" in inv and speed.endswith(" 0.10000000149011612") and "0b" in inert, f"{speed} | {inert[-3:]} | {inv.count('Slot:')} item")
     def finish(self):
         for n, c in self.clients.items():
             for e in c.errors()[:6]: print(n, e[:220])

@@ -27,7 +27,7 @@ public final class Maps {
 
     public static List<Arena> arenasFor(Mode mode) {
         return switch (mode) {
-            case TEAM_DEATHMATCH, FREE_FOR_ALL, GUN_GAME, KING_OF_THE_HILL, ONE_IN_THE_CHAMBER, KILL_TAGS -> SHARED.stream().map(GameMap::arena).toList();
+            case TEAM_DEATHMATCH, FREE_FOR_ALL, GUN_GAME, KING_OF_THE_HILL, ONE_IN_THE_CHAMBER, KILL_CONFIRM -> SHARED.stream().map(GameMap::arena).toList();
             case BLACKOUT -> List.of(BLACKOUT.arena());
             case CHALLENGE -> DUEL.stream().map(GameMap::arena).toList();
             case BATTLE_ROYALE -> List.of(BATTLE_ROYALE.arena());

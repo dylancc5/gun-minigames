@@ -58,7 +58,7 @@ def lobby(who=None):
     who = who or cs
     until(lambda: all(x.state().get("held") == "Games" for x in who), 12, "back in lobby")
     s = [x.state() for x in who]
-    check("everyone back in the lobby", all(abs(v["x"]) < 60 and v["mode"] == "adventure" and v["health"] == 20 and len(v["inv"]) == 1 for v in s), [(v["mode"], v["inv"]) for v in s])
+    check("everyone back in the lobby", all(abs(v["x"]) < 60 and v["mode"] == "adventure" and v["health"] == 20 and {i.split("=")[1] for i in v["inv"]} <= {"Games x1", "Play again x1"} for v in s), [(v["mode"], v["inv"]) for v in s])
 def clean():
     chests = [c["pos"] for c in events("loot")[0]["chests"]] + [e["pos"] for e in events("supply_land")]
     host("forceload add 2890 -110 3110 110"); time.sleep(2)

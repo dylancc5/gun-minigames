@@ -6,7 +6,7 @@ from harness import *
 # name: (center x, {shot: (x, y, z, yaw, pitch)}); y is above the floor (None: on the ground there), "night" in the name means midnight and "rain" bad weather;
 # "target" puts someone the size of a player 25 blocks ahead
 CAMERAS = {
-    "lobby": (0, dict(top=(0, 26, 0, 180, 90), tilt=(-15, 13, 17, 215, 35), spawn=(0, 0, -1, 180, 0), front=(0, 1, 5, 180, 0), range=(10, 1, 4, 0, 0), lounge=(0, 1, -4, 0, 5), garden=(-3, 2, 9, 135, 10), night=(0, 1, 5, 180, 0), nightlounge=(-4, 1, -4, 340, 5))),
+    "lobby": (0, dict(top=(0, 31, 2, 180, 90), tilt=(-14, 16, 22, 212, 38), front=(0, 1, 8, 180, 0), booths=(0, 1, 3, 215, 0), back=(0, 1, 7, 0, 0), night=(0, 1, 8, 180, 0))),
     "long_street": (1000, dict(top=(0, 62, 0, 180, 90), tilt=(-26, 30, 34, 215, 38), street=(1, 1, 28, 180, 2), middle=(-7, 1, -12, 325, 0), window=(-10, 5, 0, 250, 8),
                                alley=(-26, 1, -27, 0, 0), theatre=(4, 1, -12, 165, -12), hotel=(17, 6, 6, 60, 10), diner=(-10, 1, -9, 40, 0), night=(1, 1, 28, 180, 2), nightalley=(26, 1, 25, 180, 0), rain=(1, 1, 28, 180, 2), nighttarget=(1, 0, 20, 180, 0))),
     "midtown": (1200, dict(top=(0, 62, 0, 180, 90), tilt=(-28, 30, 36, 215, 38), square=(-12, 2, 3, 257, -8), middle=(5, 1, -26, 10, -5), bridge=(-7, 6, 15, 270, 5), market=(-24, 1, 27, 170, 2),

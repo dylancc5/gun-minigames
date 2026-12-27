@@ -32,7 +32,7 @@ def die(g, victim, by, row=None):
 
 def vote(g):
     seen = {}
-    for mode, want in (("ffa", 5), ("tdm", 5), ("king", 5), ("br", 5), ("tags", 5), ("gungame", 4), ("chamber", 4), ("blackout", 4)):
+    for mode, want in (("ffa", 5), ("tdm", 5), ("king", 5), ("br", 5), ("confirm", 5), ("gungame", 4), ("chamber", 4), ("blackout", 4)):
         for i in range(4 if want == 4 else 2):
             g.menu(B, mode); until(lambda: all(in_vote(g, n) for n in NAMES), 5, "vote"); offered = twists(g, A); seen.setdefault(mode, []).append(offered)
             if i == 0: g[A]("shot vote_" + mode)

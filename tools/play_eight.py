@@ -14,7 +14,7 @@ def result(g): return next(iter(events(g, "result")[-1:]), None)
 def tagged(g): return [(e["player"], e["count"], e["now"]) for e in events(g, "tags")]
 def lying(g): return sorted(int(n) for n in re.findall(r"count: (\d+)", "".join(g.host(f"execute as @e[type=item,limit=1,sort=arbitrary,nbt={{Item:{{id:\"minecraft:name_tag\"}}}}] run data get entity @s Item").splitlines())))
 def start_tags(g):
-    begin_with(g, "tags"); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); time.sleep(.3); return stage(g)
+    begin_with(g, "confirm"); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); time.sleep(.3); return stage(g)
 def back(g, n):
     until(lambda: g[n]("replay") == "off" and g[n].state()["health"] == 20 and g.gun_id(n), 9, n + " back"); time.sleep(.3); g[n]("close")
 
@@ -31,11 +31,11 @@ def tags(g):
     g.check("holding enough tags wins", end["winners"] == [B] and end["reason"] == "score", end); until(lambda: g.in_lobby(NAMES), 14, "lobby"); g.clean(NAMES); g.check("no tags left over", count(g, "item") == 0)
 def rockets(g):
     """Real rockets around a dropped tag, with the twist that hands them out; then a knife fight."""
-    begin_with(g, "tags", "Explosives only"); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); x, z = stage(g); g.tp(A, x - 6, DECK, z); g.tp(C, x - 6, DECK, z + 9); time.sleep(.5); g.kill(B, C); time.sleep(1)
+    begin_with(g, "confirm", "Explosives only"); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); x, z = stage(g); g.tp(A, x - 6, DECK, z); g.tp(C, x - 6, DECK, z + 9); time.sleep(.5); g.kill(B, C); time.sleep(1)
     g.check("a tag is lying there", lying(g) == [1], lying(g)); g[A]("slot 0"); g[A](f"lookat {x + 6.5} {DECK} {z + .5}"); g[A]("aim true"); time.sleep(1.2)
     for _ in range(2): n = g[A].state()["ammo"]; g[A]("shoot 2"); time.sleep(1); g.log("rocket", n, "to", g[A].state()["ammo"], "tags", lying(g)); g[A]("reload"); time.sleep(4)
     g[A]("aim false"); g.check("rockets don't destroy it", lying(g) == [1], lying(g)); g.tp(C, *[float(v.rstrip("d")) for v in re.search(r"\[(.+?)\]", g.host("data get entity @e[type=item,limit=1] Pos"))[1].split(", ")]) if lying(g) else None; time.sleep(.6); g.check("and it still counts", tagged(g) == [(C, 1, 1)], tagged(g)); over(g, NAMES)
-    begin_with(g, "tags", "Melee only"); until(lambda: has(g, A, "Knife") or any("Knife" in i for i in g[A].state()["inv"]), 8, "knife"); time.sleep(.5); close_all(g); x, z = stage(g); g.kill(B, A); time.sleep(.6); g.tp(A, x + 6, DECK, z); time.sleep(.6); g.check("melee only: tags count too", tagged(g)[-1] == (A, 1, 1), tagged(g)); over(g, NAMES)
+    begin_with(g, "confirm", "Melee only"); until(lambda: has(g, A, "Knife") or any("Knife" in i for i in g[A].state()["inv"]), 8, "knife"); time.sleep(.5); close_all(g); x, z = stage(g); g.kill(B, A); time.sleep(.6); g.tp(A, x + 6, DECK, z); time.sleep(.6); g.check("melee only: tags count too", tagged(g)[-1] == (A, 1, 1), tagged(g)); over(g, NAMES)
 def leave(g):
     """A player who quits leaves what they carried."""
     x, z = start_tags(g); g.kill(A, C); time.sleep(.5); g.tp(C, x, DECK, z); time.sleep(.6); g.check("Charlie holds one", tagged(g)[-1] == (C, 1, 1), tagged(g)); g[C]("disconnect"); time.sleep(1.5); g.check("quitting drops it", lying(g) == [1], lying(g)); back(g, A)

@@ -12,7 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
 
-/** The latest changes, on a board in the lobby: a title sign, then one sign per change. news.txt has one change per line; the release command writes it. */
+/** The latest changes, on a board in the lobby: a title sign, and below it one sign per change. news.txt has one change per line; the release command writes it. */
 public final class News {
     public static final int CHANGES = 3;
     private static final String FILE = "/gungames/news.txt";
@@ -20,7 +20,7 @@ public final class News {
     static void post(ServerLevel level) {
         Board.write(level, LobbyMap.NEWS, 1, List.of("", "WHAT'S NEW", GunGames.version()));
         List<String> changes = changes();
-        for (int i = 0; i < CHANGES; i++) Board.write(level, LobbyMap.NEWS.below(i + 1), 1, i < changes.size() ? Board.wrap(changes.get(i)) : List.of());
+        for (int i = 0; i < CHANGES; i++) Board.write(level, LobbyMap.NEWS.offset(1 - i, -1, 0), 1, i < changes.size() ? Board.wrap(changes.get(i)) : List.of());
     }
 
     public static List<String> changes() {

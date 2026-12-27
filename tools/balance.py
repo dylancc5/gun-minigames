@@ -2,7 +2,7 @@
 """Rank guns and maps from match logs. "Hard to find people" is how long a player goes, on average, without an enemy on screen. Usage: balance.py [logs folder] [--mode gun_game] [--min 5]"""
 import argparse, collections, json, pathlib
 PRISM = pathlib.Path.home() / "Library/Application Support/PrismLauncher/instances/Gun Minigames/minecraft/gungames-logs"
-RENAMED = {"SOLO_DEATHMATCH": "FREE_FOR_ALL"}
+RENAMED = {"SOLO_DEATHMATCH": "FREE_FOR_ALL", "KILL_TAGS": "KILL_CONFIRM"}
 ap = argparse.ArgumentParser()
 ap.add_argument("folder", nargs="?", type=pathlib.Path, default=PRISM)
 ap.add_argument("--mode")
@@ -11,6 +11,7 @@ a = ap.parse_args()
 guns = collections.defaultdict(collections.Counter)
 waits = collections.defaultdict(lambda: collections.defaultdict(list))
 delays = collections.defaultdict(lambda: collections.defaultdict(list))
+starts, between = collections.Counter(), []
 modes, wins, twists, dist, reach = *(collections.Counter() for _ in range(3)), *(collections.defaultdict(list) for _ in range(2))
 for f in sorted(a.folder.glob("*.jsonl")):
     rows = [json.loads(l) for l in f.read_text().splitlines()]
@@ -18,6 +19,8 @@ for f in sorted(a.folder.glob("*.jsonl")):
     if a.mode and head["mode"].lower() != a.mode.lower(): continue
     modes[head["mode"]] += 1
     if "twist" in head: twists[head["twist"]] += 1
+    if "via" in head: starts[head["via"].lower()] += 1
+    if "wait" in head: between.append(head["wait"])
     winners = set(rows[-1].get("winners", []))
     wins.update(winners)
     for r in rows:
@@ -35,6 +38,7 @@ for f in sorted(a.folder.glob("*.jsonl")):
             dist[r["weapon"]].append(r["distance"])
             reach[head["arena"]].append(r["distance"])
 print("matches:", dict(modes) or "none", "| wins:", dict(wins), "| twists:", dict(twists))
+if starts: print("started from:", dict(starts), "| typical wait between matches:", f"{sorted(between)[len(between) // 2]} s" if between else "none yet")
 if waits:
     mean = lambda w: sum(w) / len(w) if w else 0
     print(f"\n{'hard to find people':22}{'seconds':>8}{'worst 10%':>11}{'between fights':>16}{'typical kill':>14}")

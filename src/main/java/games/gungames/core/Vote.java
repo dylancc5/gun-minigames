@@ -23,6 +23,7 @@ final class Vote extends Menu {
 
     private final Hub hub;
     private final Mode mode;
+    private final Via via;
     private final RandomSource rng;
     private final List<Arena> arenas;
     private final List<Twist> twists = new ArrayList<>();
@@ -38,10 +39,11 @@ final class Vote extends Menu {
     private boolean guards = true;
     private int ticksLeft;
 
-    Vote(Hub hub, Mode mode, RandomSource rng) {
+    Vote(Hub hub, Mode mode, Via via, RandomSource rng) {
         super(mode.title + ": vote");
         this.hub = hub;
         this.mode = mode;
+        this.via = via;
         this.rng = rng;
         arenas = Maps.arenasFor(mode);
         twists.add(Twist.NONE);
@@ -142,9 +144,12 @@ final class Vote extends Menu {
         } else if (everyoneReady || ticksLeft <= 0) {
             closeAll();
             hub.voteFinished(new Match.Setup(mode, winner(), twist(), mode == Mode.BLACKOUT ? Conditions.DAY : Conditions.roll(rng),
-                    List.copyOf(voters.values()), rng.nextLong(), new Match.Choices(Map.copyOf(sides), sharedGun(), guards)));
+                    List.copyOf(voters.values()), rng.nextLong(), new Match.Choices(Map.copyOf(sides), sharedGun(), guards)), via);
         }
     }
+
+    Mode mode() { return mode; }
+    int secondsLeft() { return Math.max(0, (ticksLeft + 19) / 20); }
 
     void drop(ServerPlayer p) {
         UUID id = p.getUUID();
@@ -158,7 +163,7 @@ final class Vote extends Menu {
 
     void cancel() {
         closeAll();
-        hub.voteFinished(null);
+        hub.voteFinished(null, via);
     }
 
     private Arena winner() {

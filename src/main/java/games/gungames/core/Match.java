@@ -144,10 +144,13 @@ public abstract class Match {
     public final Collection<ServerPlayer> players() { return List.copyOf(players.values()); }
     public final boolean isFighting(ServerPlayer p) { return p.gameMode.getGameModeForPlayer() == GameType.ADVENTURE && !benched.contains(p.getUUID()); }
 
-    final void start() {
+    /** @param wait seconds since any of the players finished a match, or less than 0 if none did */
+    final void start(Via via, long wait) {
         players().forEach(hub.recorder::forget);
-        log.event("match", 0, Map.of("version", GunGames.version(), "mode", setup.mode, "arena", setup.arena.id(), "twist", setup.twist, "conditions", setup.conditions,
-                "seed", setup.seed, "players", setup.players.stream().map(ServerPlayer::getScoreboardName).toList()));
+        Map<String, Object> facts = new HashMap<>(Map.of("version", GunGames.version(), "mode", setup.mode, "arena", setup.arena.id(), "twist", setup.twist, "conditions", setup.conditions,
+                "seed", setup.seed, "players", setup.players.stream().map(ServerPlayer::getScoreboardName).toList(), "via", via));
+        if (wait >= 0) facts.put("wait", wait);
+        log.event("match", 0, facts);
         onStart();
     }
 
