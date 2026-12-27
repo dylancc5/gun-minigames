@@ -31,7 +31,7 @@ public final class LobbyMap implements GameMap {
             List.of(new Spot(0.5, Y, -0.5, 180), new Spot(-1.5, Y, 0.5, 180), new Spot(2.5, Y, 0.5, 180), new Spot(-3.5, Y, -0.5, 180), new Spot(4.5, Y, -0.5, 180)));
 
     @Override public Arena arena() { return arena; }
-    @Override public int version() { return 6; }
+    @Override public int version() { return 7; }
 
     public static final BlockPos TODAY = new BlockPos(8, Y + 3, 10), ALL_TIME = new BlockPos(9, Y + 3, 10), NEWS = new BlockPos(-9, Y + 4, 10);
 
@@ -51,7 +51,7 @@ public final class LobbyMap implements GameMap {
         return switch (m) {
             case BATTLE_ROYALE -> new Station(Blocks.PURPLE_CONCRETE, Blocks.PURPLE_TERRACOTTA, Blocks.AMETHYST_BLOCK, "BATTLE", "ROYALE");
             case TEAM_DEATHMATCH -> new Station(Blocks.RED_CONCRETE, Blocks.RED_TERRACOTTA, Blocks.REDSTONE_BLOCK, "TEAM", "DEATHMATCH");
-            case SOLO_DEATHMATCH -> new Station(Blocks.ORANGE_CONCRETE, Blocks.ORANGE_TERRACOTTA, Blocks.COPPER_BLOCK, "SOLO", "DEATHMATCH");
+            case FREE_FOR_ALL -> new Station(Blocks.ORANGE_CONCRETE, Blocks.ORANGE_TERRACOTTA, Blocks.COPPER_BLOCK, "FREE", "FOR ALL");
             case GUN_GAME -> new Station(Blocks.YELLOW_CONCRETE, Blocks.YELLOW_TERRACOTTA, Blocks.GOLD_BLOCK, "GUN", "GAME");
             case KING_OF_THE_HILL -> new Station(Blocks.LIGHT_BLUE_CONCRETE, Blocks.CYAN_TERRACOTTA, Blocks.DIAMOND_BLOCK, "KING OF", "THE HILL");
             case ONE_IN_THE_CHAMBER -> new Station(Blocks.WHITE_CONCRETE, Blocks.WHITE_TERRACOTTA, Blocks.IRON_BLOCK, "ONE IN THE", "CHAMBER");

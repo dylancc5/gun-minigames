@@ -79,10 +79,10 @@ def scores(g):
     ever = json.loads((ROOT / "run/clientAlpha/range_board.json").read_text()); g.check("scores survive a restart", board(g, 9, 10) == ever and "Bravo" in " ".join(ever), board(g, 9, 10)); g.host(f"tp {A} 9 64 6 0 -5"); time.sleep(1.5); g[A]("shot range_wall")
 
 def pulled(g):
-    go(g, B); menu(g, B, CHALLENGE); time.sleep(4); g.menu(A, "solo"); until(lambda: all("vote" in g[n].state()["screen"] for n in NAMES), 5, "the vote reaches the range"); g.ready(*NAMES); until(lambda: g[B].state()["x"] < 1700 or g[B].state()["x"] > 1900, 8, "match start"); time.sleep(.6); close_all(g)
+    go(g, B); menu(g, B, CHALLENGE); time.sleep(4); g.menu(A, "ffa"); until(lambda: all("vote" in g[n].state()["screen"] for n in NAMES), 5, "the vote reaches the range"); g.ready(*NAMES); until(lambda: g[B].state()["x"] < 1700 or g[B].state()["x"] > 1900, 8, "match start"); time.sleep(.6); close_all(g)
     g.check("a match pulls you out mid-run", targets(g) == 0 and "Range" not in " ".join(g[B].state()["inv"]), g[B].state()["inv"]); over(g, NAMES); g.clean(NAMES)
     go(g, C); g.menu(A, "br"); until(lambda: all("vote" in g[n].state()["screen"] for n in NAMES), 5, "vote"); g[C]("click 26"); g.ready(A, B); time.sleep(.5); until(lambda: g[A].state()["gliding"], 10, "glide"); g.check("someone can keep practising while the others play", here(g, C) and targets(g) == 5, targets(g)); ten = (1794.5, 30.5); g.check("and still see their hits", shoot_at(g, C, ten)); g.host("games cancel"); time.sleep(6); g.check("the end of that match leaves them there", here(g, C) and targets(g) == 5)
-    menu(g, C, CHALLENGE); time.sleep(3.5); g[C]("disconnect"); time.sleep(1.5); g.check("quitting mid-run cleans up", targets(g) == 0, targets(g)); g.host("time query daytime"); go(g, A); g.check("the range opens again", targets(g) == 5); menu(g, A, GAMES, MENU["solo"]); until(lambda: "vote" in g[A].state()["screen"], 5, "vote from the range"); g.check("games can be started from the range", True)
+    menu(g, C, CHALLENGE); time.sleep(3.5); g[C]("disconnect"); time.sleep(1.5); g.check("quitting mid-run cleans up", targets(g) == 0, targets(g)); g.host("time query daytime"); go(g, A); g.check("the range opens again", targets(g) == 5); menu(g, A, GAMES, MENU["ffa"]); until(lambda: "vote" in g[A].state()["screen"], 5, "vote from the range"); g.check("games can be started from the range", True)
 
 if __name__ == "__main__":
     part = sys.argv[1]

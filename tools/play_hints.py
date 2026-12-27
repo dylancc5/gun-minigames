@@ -77,7 +77,7 @@ def royale(g):
 
 def looks(g):
     for arena, slot, cond, spots in (("snow", 7, "DAY", ((2500, 22), (2494, 14), (2508, 12))), ("sand", 6, "DAY", ((1600, -20), (1606, -10), (1592, -12))), ("night", 6, "NIGHT", ((1600, -20), (1606, -10), (1592, -12)))):
-        g.menu(B, "solo")
+        g.menu(B, "ffa")
         for n in NAMES: until(lambda: "vote" in g[n].state()["screen"], 5, "vote")
         for n in NAMES: g[n](f"click {slot}")
         g.ready(*NAMES); until(lambda: g.gun_id(A), 9, "start"); time.sleep(.6); close_all(g); g.host("games weather " + cond)

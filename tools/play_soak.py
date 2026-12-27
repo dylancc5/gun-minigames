@@ -14,7 +14,7 @@ def play(g):
     def hurt(victim, by): g.host(f"damage {victim} 1000 minecraft:player_attack by {by}")
     before = entities(); used = []; arenas = collections.Counter()
     for i in range(20):
-        mode = ("br", "tdm", "gungame", "solo", "king", "chamber", "challenge")[i % 7]; n = len(g.matches())
+        mode = ("br", "tdm", "gungame", "ffa", "king", "chamber", "challenge")[i % 7]; n = len(g.matches())
         if mode == "challenge":
             for one, two in (NAMES[:2], NAMES[2:4]):
                 g.menu(one, mode); slots = until(lambda: "Challenge" in g[one].state()["screen"] and g[one].state().get("slots"), 5, "picker")

@@ -3,7 +3,7 @@ import re, traceback, zipfile
 from harness import *
 from lag import slow
 
-MENU = dict(br=10, tdm=11, solo=12, gungame=13, king=14, chamber=15, challenge=16)
+MENU = dict(br=10, tdm=11, ffa=12, gungame=13, king=14, chamber=15, challenge=16)
 RED, ANY, BLUE = 18, 19, 20
 READY, SIT_OUT, GUARDS = 22, 26, 18
 RIFLES = ["tacz:ak47", "tacz:m4a1", "tacz:hk416d", "tacz:scar_l", "tacz:g36k", "tacz:hk_mp5a5", "tacz:ump45", "tacz:aug", "tacz:qbz_95", "tacz:ak12"]

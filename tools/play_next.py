@@ -6,7 +6,7 @@ from play_new import *
 def frames(text): return [(int(t), float(x), float(y), float(z)) for t, x, y, z in (f.split() for f in text.split(";") if f)]
 def flash(g):
     """Someone standing still dies and comes back: every frame another player draws them in must be at one of those two places."""
-    for mode in ("solo", "gungame", "chamber"):
+    for mode in ("ffa", "gungame", "chamber"):
         begin_with(g, mode); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); time.sleep(1.5)
         for again in range(3):
             s = g[B].state(); died = (s["x"], s["y"], s["z"]); g[A]("watch " + B); g[C]("watch " + B); time.sleep(.3)

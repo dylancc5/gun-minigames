@@ -6,7 +6,7 @@ import net.minecraft.world.item.Items;
 public enum Mode {
     BATTLE_ROYALE("Battle Royale", "Solo. Loot, survive the storm.", Items.ELYTRA),
     TEAM_DEATHMATCH("Team Deathmatch", "Pick a side. Most kills wins.", Items.CROSSBOW),
-    SOLO_DEATHMATCH("Solo Deathmatch", "Everyone for themselves. Most kills wins.", Items.TRIDENT),
+    FREE_FOR_ALL("Free for All", "Everyone for themselves. Most kills wins.", Items.TRIDENT),
     GUN_GAME("Gun Game", "20 random guns, then the knife.", Items.GOLDEN_SWORD),
     KING_OF_THE_HILL("King of the Hill", "Hold the hill alone. It keeps moving.", Items.GOLDEN_HELMET),
     ONE_IN_THE_CHAMBER("One in the Chamber", "One bullet. Every kill gives another.", Items.IRON_NUGGET),

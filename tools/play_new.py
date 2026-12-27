@@ -31,7 +31,7 @@ def firstshot(g):
         g[n]("slot 0"); g[n]("look 0 -80"); time.sleep(1.5); was = sum(GUN(g.slot(n, 0))); g[n]("shoot 1"); time.sleep(.8); now = sum(GUN(g.slot(n, 0))); g.check(f"{n}: the first shot counts", now == was - 1, (was, now, g[n].state()["lastShot"]))
         g[n]("shoot 1"); time.sleep(.8); g.check(f"{n}: and the second", sum(GUN(g.slot(n, 0))) == was - 2, g[n].state()["lastShot"])
     over(g, NAMES)
-def start_solo(g, twist=None): begin_with(g, "solo", twist); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); time.sleep(.3)
+def start_solo(g, twist=None): begin_with(g, "ffa", twist); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); time.sleep(.3)
 
 def stars(g):
     start_solo(g); x, z = stage(g); wound(g, A, 12); wound(g, C, 12); low = health(g, A); time.sleep(9.5); g.check("no automatic healing", health(g, A) == low == 8, (low, health(g, A)))

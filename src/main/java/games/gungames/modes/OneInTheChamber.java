@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /** The same gun for everyone with a single bullet, and a knife. Any hit kills, and a kill gives a bullet back. */
-public final class OneInTheChamber extends FreeForAll {
+public final class OneInTheChamber extends SoloMode {
     private static final float FRAGILE = 0.001f;
     private static final int GUN_SLOT = 0;
 

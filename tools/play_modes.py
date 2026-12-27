@@ -57,17 +57,17 @@ def teams12(g):
     replayed(g, "team deathmatch", "replay_tdm"); over(g, g_names)
 
 def pick(g):
-    vote(g, "solo", {A: 18, B: 18, C: 20}); g[A]("shot vote_solo"); begin(g); loadout_menus(g); g.check("the majority picks loadouts", events(g, "guns")[0]["shared"] is False)
+    vote(g, "ffa", {A: 18, B: 18, C: 20}); g[A]("shot vote_ffa"); begin(g); loadout_menus(g); g.check("the majority picks loadouts", events(g, "guns")[0]["shared"] is False)
     g.check("four loadouts, the same four for everyone", len(loadouts(g, A)) == 4 and loadouts(g, A) == loadouts(g, B) == loadouts(g, C), loadouts(g, A)); close_all(g)
     g.check("no name tags", all("notag" in p for n in g_names for p in g[n]("see").split(";") if p), g[A]("see")); lit, dots, t = [], [], time.time()
     while time.time() < t + 18: lit.append("glow" in g[A]("see")); dots.append(any(k == "ENEMY" for k, *_ in blips(g, A))); time.sleep(.05)
     g.check("outlines flash, and the minimap with them", .06 < sum(lit) / len(lit) < .25 and abs(sum(lit) - sum(dots)) / len(lit) < .04, (sum(lit), sum(dots), len(lit)))
-    replayed(g, "solo deathmatch", "replay_solo"); menu, back = death(g, C, A); g.check("menu, then back in 5 s", menu and 4.7 < back < 5.8, (menu, back))
+    replayed(g, "free for all", "replay_ffa"); menu, back = death(g, C, A); g.check("menu, then back in 5 s", menu and 4.7 < back < 5.8, (menu, back))
     time.sleep(1.2); g.host(f"damage {B} 1000 minecraft:player_attack by {A}"); time.sleep(.5); g.check("the third kill wins", "Alpha wins" in hud(g, A)[0], hud(g, A))
     g.check("the winning kill is replayed", g[B]("replay") != "off"); until(lambda: g.in_lobby(g_names), 9, "lobby"); g.clean(g_names)
 
 def shared(g):
-    vote(g, "solo", {A: 20, B: 20, C: 18}); begin(g); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.3); guns = lambda: {g.gun_id(n) for n in g_names}; seen = [guns()]
+    vote(g, "ffa", {A: 20, B: 20, C: 18}); begin(g); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.3); guns = lambda: {g.gun_id(n) for n in g_names}; seen = [guns()]
     g.check("the majority shares one gun", events(g, "guns")[0]["shared"] and len(seen[0]) == 1 and not g[A].state()["screen"], seen)
     for _ in range(2): until(lambda: guns() != seen[-1], 14, "change"); time.sleep(.3); seen.append(guns())
     g.check("everyone changes to another gun together", all(len(s) == 1 for s in seen) and len({min(s) for s in seen}) == 3, seen)

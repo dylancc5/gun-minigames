@@ -64,6 +64,12 @@ final class MapCheck {
         d.register(Commands.literal("games").then(Commands.literal("check").requires(s -> s.hasPermission(2))
                 .executes(c -> check(c, null))
                 .then(Commands.argument("map", StringArgumentType.word()).executes(c -> check(c, StringArgumentType.getString(c, "map"))))));
+        d.register(Commands.literal("games").then(Commands.literal("detours").requires(s -> s.hasPermission(2))
+                .then(Commands.argument("map", StringArgumentType.word()).executes(c -> {
+                    GameMap map = Maps.all().filter(m -> m.arena().id().equals(StringArgumentType.getString(c, "map"))).findFirst().orElseThrow();
+                    c.getSource().sendSystemMessage(Component.literal(new MapCheck(c.getSource().getLevel(), map).detours()));
+                    return 1;
+                }))));
         d.register(Commands.literal("games").then(Commands.literal("weather").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("name", StringArgumentType.word()).executes(c -> {
                     games.gungames.core.Conditions.valueOf(StringArgumentType.getString(c, "name")).apply(c.getSource().getServer());
@@ -273,6 +279,55 @@ final class MapCheck {
                     for (AABB b : shape(states[index(x, y, z)])) if (b.move(x, y, z).intersects(box)) return false;
                 }
         return true;
+    }
+
+    private static final int LONG_WAY = 14, FARTHEST = 60;
+
+    /** Places a player can drop into whose way back up is long, worst first: the walk back, where, and how many cells share it. */
+    private String detours() {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < states.length; i++) states[i] = level.getBlockState(pos(i, p));
+        for (int i = 0; i < states.length; i++) feet[i] = stand(i);
+        for (int i = 0; i < states.length; i++) if (!Double.isNaN(feet[i])) next[i] = steps(i);
+        int start = node(map.arena().spawns().getFirst());
+        BitSet main = flood(next, start, new BitSet());
+        main.and(flood(reverse(), start, new BitSet()));
+        Map<Integer, int[]> worst = new TreeMap<>();
+        int[] cost = new int[states.length];
+        main.stream().forEach(top -> {
+            for (int low : next[top]) {
+                if (feet[top] - feet[low] <= JUMP || feet[top] - feet[low] > 4) continue;
+                int way = walk(low, top, cost);
+                if (way >= LONG_WAY && (!worst.containsKey(low) || worst.get(low)[0] < way)) worst.put(low, new int[]{way, top});
+            }
+        });
+        List<Map.Entry<Integer, int[]>> left = new ArrayList<>(worst.entrySet());
+        left.sort((a, b) -> b.getValue()[0] - a.getValue()[0]);
+        List<String> found = new ArrayList<>();
+        while (!left.isEmpty()) {
+            var first = left.getFirst();
+            BlockPos at = pos(first.getKey(), new BlockPos.MutableBlockPos()).immutable();
+            var near = left.stream().filter(e -> pos(e.getKey(), new BlockPos.MutableBlockPos()).closerThan(at, 7)).toList();
+            found.add(String.format(Locale.ROOT, "%d%s steps back up %.1f from %s to %s, %d cells", first.getValue()[0], first.getValue()[0] >= FARTHEST ? "+" : "",
+                    feet[first.getValue()[1]] - feet[first.getKey()], at(first.getKey()), at(first.getValue()[1]), near.size()));
+            left.removeAll(near);
+        }
+        return "DETOURS " + map.arena().id() + " " + found.size() + "\n" + String.join("\n", found);
+    }
+
+    private int walk(int from, int to, int[] cost) {
+        Arrays.fill(cost, 0);
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>(List.of(from));
+        cost[from] = 1;
+        while (!queue.isEmpty()) {
+            int i = queue.poll();
+            if (i == to || cost[i] > FARTHEST) return cost[i] - 1;
+            for (int j : next[i]) if (cost[j] == 0) {
+                cost[j] = cost[i] + 1;
+                queue.add(j);
+            }
+        }
+        return FARTHEST;
     }
 
     private int[] steps(int i) {

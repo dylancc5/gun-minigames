@@ -1,4 +1,4 @@
-"""Build every map in a fresh void world, run the map checker, and copy the world to client Alpha. Usage: check_maps.py [map...] [spots:map...]"""
+"""Build every map in a fresh void world, run the map checker, and copy the world to client Alpha. Usage: check_maps.py [map...] [spots:map...] [detours:map...]"""
 import pathlib, re, shutil, socket, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from harness import *
@@ -20,7 +20,7 @@ try:
         light.append(re.findall(r"block light .*", srv("games check", 200)))
         return light[-1] == light[-2] or time.sleep(2)
     until(settled, 90, "the light engine to settle")
-    results = [srv(f"games check {m}".strip().replace("check spots:", "spots "), 200) for m in (sys.argv[1:] or [""])]
+    results = [srv(re.sub(r"check (spots|detours):", r"\1 ", f"games check {m}".strip()), 200) for m in (sys.argv[1:] or [""])]
     print("\n".join(l for l in srv.log.read_text(errors="replace").splitlines() if "Built map" in l or "/ERROR]" in l))
     print("\n".join(results))
     srv("forceload remove all")

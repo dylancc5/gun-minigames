@@ -14,9 +14,9 @@ def on_map(g, n, cx, rx, rz): s = g[n].state(); return abs(s["x"] - cx) < rx and
 
 def shared(g, part):
     arena, cx, slot, rx, rz, near, far = SHARED[part]
-    for mode in ("solo", "tdm", "gungame", "king", "chamber"):
+    for mode in ("ffa", "tdm", "gungame", "king", "chamber"):
         start_on(g, mode, arena, slot); first = [on_map(g, n, cx, rx, rz) for n in NAMES]; time.sleep(.5); where = [(s["x"] - cx, s["y"], s["z"], s["ground"], s["mode"]) for n in NAMES for s in [g[n].state()]]; g.check(f"{mode}: everyone stands on the map", all(on_map(g, n, cx, rx, rz) for n in NAMES), (first, where)); g[A](f"shot {part}_{mode}")
-        if mode == "solo":
+        if mode == "ffa":
             g[A]("hold map true"); time.sleep(.4); g[A](f"shot {part}_map"); g[A]("hold map false"); seen, off, spots = 0, 0, set()
             g.host(f"tp {A} {cx + near[0]} {g.host(f'games ground {cx + near[0]} 88 {near[1]}').strip()} {near[1]}")
             for _ in range(8):

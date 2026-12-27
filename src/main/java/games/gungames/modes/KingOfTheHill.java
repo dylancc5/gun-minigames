@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** A second alone on the hill is a point; with two players on it nobody scores. The hill moves every minute. */
-public final class KingOfTheHill extends FreeForAll {
+public final class KingOfTheHill extends SoloMode {
     /** The height keeps players on the floor above from scoring. */
     public static final double RADIUS = 4, HEIGHT = 3.5;
     private static final double SPAWN_DISTANCE = 14;

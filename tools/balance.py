@@ -2,6 +2,7 @@
 """Rank guns and maps from match logs. "Hard to find people" is how long a player goes, on average, without an enemy on screen. Usage: balance.py [logs folder] [--mode gun_game] [--min 5]"""
 import argparse, collections, json, pathlib
 PRISM = pathlib.Path.home() / "Library/Application Support/PrismLauncher/instances/Gun Minigames/minecraft/gungames-logs"
+RENAMED = {"SOLO_DEATHMATCH": "FREE_FOR_ALL"}
 ap = argparse.ArgumentParser()
 ap.add_argument("folder", nargs="?", type=pathlib.Path, default=PRISM)
 ap.add_argument("--mode")
@@ -10,12 +11,13 @@ a = ap.parse_args()
 guns = collections.defaultdict(collections.Counter)
 waits = collections.defaultdict(lambda: collections.defaultdict(list))
 delays = collections.defaultdict(lambda: collections.defaultdict(list))
-modes, wins, dist = collections.Counter(), collections.Counter(), collections.defaultdict(list)
+modes, wins, twists, dist, reach = *(collections.Counter() for _ in range(3)), *(collections.defaultdict(list) for _ in range(2))
 for f in sorted(a.folder.glob("*.jsonl")):
     rows = [json.loads(l) for l in f.read_text().splitlines()]
-    head = rows[0]
+    head = rows[0]; head["mode"] = RENAMED.get(head["mode"], head["mode"])
     if a.mode and head["mode"].lower() != a.mode.lower(): continue
     modes[head["mode"]] += 1
+    twists[head["twist"]] += 1
     winners = set(rows[-1].get("winners", []))
     wins.update(winners)
     for r in rows:
@@ -31,12 +33,13 @@ for f in sorted(a.folder.glob("*.jsonl")):
             g["headshots"] += r["headshot"]
             g["winner_kills"] += r["killer"] in winners
             dist[r["weapon"]].append(r["distance"])
-print("matches:", dict(modes) or "none", "| wins:", dict(wins))
+            reach[head["arena"]].append(r["distance"])
+print("matches:", dict(modes) or "none", "| wins:", dict(wins), "| twists:", dict(twists))
 if waits:
     mean = lambda w: sum(w) / len(w) if w else 0
-    print(f"\n{'hard to find people':22}{'seconds':>8}{'worst 10%':>11}{'between fights':>16}")
+    print(f"\n{'hard to find people':22}{'seconds':>8}{'worst 10%':>11}{'between fights':>16}{'typical kill':>14}")
     for arena, w in sorted(waits.items(), key=lambda x: -mean(x[1]["unseen"])):
-        u = sorted(w["unseen"]); print(f"{arena:22}{mean(u):8.1f}{u[int(len(u) * .9)] if u else 0:11}{mean(w['quiet']):16.1f}")
+        u = sorted(w["unseen"]); print(f"{arena:22}{mean(u):8.1f}{u[int(len(u) * .9)] if u else 0:11}{mean(w['quiet']):16.1f}{sorted(reach[arena] or [0])[len(reach[arena]) // 2]:12.1f} m")
 if delays:
     print(f"\n{'delay':22}{'typical ms':>12}{'worst ms':>10}{'matches':>9}")
     for who, d in sorted(delays.items(), key=lambda x: -max(x[1]["worst"])): print(f"{who:22}{sorted(d['typical'])[len(d['typical']) // 2]:12}{max(d['worst']):10}{len(d['typical']):9}")

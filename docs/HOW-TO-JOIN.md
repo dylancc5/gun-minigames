@@ -36,7 +36,7 @@ Right-click the compass to pick a mode. Everyone votes on the map and an optiona
 |---|---|
 | Battle royale | Be the last one alive. Steer your glide, loot chests, stay inside the storm. Guards with swords stand at supply drops and at three camps (orange on the map); turn them off on the vote screen. |
 | Team deathmatch | First team to 15 kills, or the team ahead after 5 minutes. Ask for a side on the vote screen. Everyone's outline flashes through walls every 8 seconds, and when they shoot without a silencer. |
-| Solo deathmatch | First to 15 kills, or the most after 5 minutes. Vote for picking a loadout each respawn, or the same gun for everyone, changing every minute. |
+| Free for all | First to 15 kills, or the most after 5 minutes. Vote for picking a loadout each respawn, or the same gun for everyone, changing every minute. |
 | Gun game | Every kill gives you the next gun and full health. After 20 guns, finish with a knife kill. Outlines work as in team deathmatch. |
 | King of the hill | A second alone inside the ring is a point; with two players in it nobody scores. The ring moves every minute. First to 60, or the most after 5 minutes. |
 | One in the chamber | One bullet and a knife. Any hit kills, and every kill gives you a bullet. First to 15, or the most after 5 minutes. |

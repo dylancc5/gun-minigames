@@ -68,7 +68,7 @@ final class Vote extends Menu {
             }
         }
         if (mode == Mode.TEAM_DEATHMATCH) drawSides(me, c);
-        if (mode == Mode.SOLO_DEATHMATCH) drawGuns(me, c);
+        if (mode == Mode.FREE_FOR_ALL) drawGuns(me, c);
         if (mode == Mode.BATTLE_ROYALE) c.put(18, icon(guards ? Items.IRON_SWORD : Items.STICK, guards ? "Guards: on" : "Guards: off", "At camps and supply drops"), p -> guards = !guards);
         boolean isReady = ready.getOrDefault(me, false);
         long readyCount = ready.values().stream().filter(b -> b).count();
@@ -105,7 +105,7 @@ final class Vote extends Menu {
 
     private boolean sharedGun() {
         long shared = gunVotes.values().stream().filter(b -> b).count(), pick = gunVotes.size() - shared;
-        return mode == Mode.SOLO_DEATHMATCH && (shared == pick ? rng.nextBoolean() : shared > pick);
+        return mode == Mode.FREE_FOR_ALL && (shared == pick ? rng.nextBoolean() : shared > pick);
     }
 
     private static ItemStack chosen(ItemStack s, boolean mine) {
