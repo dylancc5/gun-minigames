@@ -1,3 +1,2 @@
-New twists: explosives or melee only
-Stars also refill gadgets
-No more flash on respawn
+New modes: Kill tags, Blackout
+New maps: Airfield, Rice terraces
