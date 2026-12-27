@@ -41,7 +41,10 @@ try:
         shooter("shoot 0"); shooter("reload"); time.sleep(3.5); shooter("track " + names[v]); time.sleep(.5); shooter("shoot 90")
         logs = ROOT / "run/clientAlpha/gungames-logs"
         before = set(logs.glob("*")) if i == 0 else before
-        try: until(lambda: v.state()["y"] > 75 or set(logs.glob("*")) - before, 6, "kill")
+        dead = lambda: v.state()["y"] > 75 or set(logs.glob("*")) - before
+        try:
+            until(lambda: dead() or shooter.state().get("ammo") == 0, 6, "kill or an empty gun")
+            if not dead(): shooter("shoot 0"); shooter("reload"); time.sleep(3.5); shooter("shoot 90"); until(dead, 6, "kill")
         except TimeoutError: failed.append("no kill"); log("no kill", v.state()["health"], shooter.state().get("ammo")); continue
         kills += 1; log("kill", kills, names[v], v.state()["screen"]); v("shot benched")
         if kills == 1: v("click 14"); shooter("shot hud")
