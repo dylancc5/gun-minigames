@@ -1,0 +1,8 @@
+name = "Gun Minigames"
+filename = "gungames-0.8.0.jar"
+side = "both"
+
+[download]
+url = "https://github.com/dylancc5/gun-minigames/releases/download/v0.8.0/gungames-0.8.0.jar"
+hash-format = "sha512"
+hash = "0efa0afaa9b80dc4195165259334e87c59a3956980f1b0e361642a00e78f8d19e1ff07d4cfbb96364b0d7d1d3e2264b29289055ac1d7de72ff74a2d1e5875e3e"
