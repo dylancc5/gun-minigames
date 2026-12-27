@@ -17,7 +17,7 @@ try:
     for x in (b, c): until(lambda: "mode" in x.state(), 40, "join")
     time.sleep(1); log(host("list")); b("shot lobby")
     b("use"); until(lambda: b.state().get("slots"), 5, "main menu"); log("menu", b.state()["slots"]); b("shot menu")
-    b("click 11")
+    b("click " + next(i.split("=")[0] for i in b.state()["slots"] if i.endswith("=Team Deathmatch")))
     until(lambda: all("vote" in x.state()["screen"] for x in cs), 5, "vote open"); log("vote", c.state()["slots"]); c("click 12"); c("shot vote")
     for x in cs: x("click 22")
     until(lambda: all("Loadout" in x.state()["screen"] for x in cs), 8, "loadouts"); a("shot loadout")

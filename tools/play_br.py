@@ -8,7 +8,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from harness import *
 SCENE = sys.argv[1]; WIN = SCENE == "win"
 RUN = ROOT / "run/clientAlpha"; DEBUG = RUN / "logs/debug.log"
-MODES = dict(br=10, tdm=11)
+MODES = dict(br="Battle Royale", tdm="Team Deathmatch", gungame="Gun Game", ffa="Free for All")
 AUTO = {"ak47", "ak12", "ak74m", "aug", "g36k", "hk416d", "m4a1", "m16a1", "mk18", "qbz_191", "qbz_95", "qr_24", "scar_h", "scar_l", "type_81", "urgi", "uzi",
         "ump45", "vector45", "p90", "hk_mp5a5", "hk_mp7a1", "mcx_spear_lt", "m249", "pkm", "rpk", "fn_evolys", "cz75", "b93r", "tec_9"}
 TWISTS = {"Double speed": None, "Vampire": None, "Headshots only": None,
@@ -40,7 +40,7 @@ def start(mode, twists=()):
     global seen
     seen = len(DEBUG.read_text(errors="replace"))
     for x in cs: x("slot 0")
-    b("use"); until(lambda: "mode" in b.state()["screen"], 5, "main menu"); b(f"click {MODES[mode]}")
+    b("use"); until(lambda: "mode" in b.state()["screen"], 5, "main menu"); b("click " + next(i.split("=")[0] for i in until(lambda: b.state().get("slots"), 5, "modes") if i.endswith("=" + MODES[mode])))
     until(lambda: all("vote" in x.state()["screen"] for x in cs), 5, "vote open")
     slot, picked = next(((s.split("=")[0], t) for s in cs[0].state()["slots"] for t in twists if s.split("=")[1].startswith(t)), (None, None))
     if picked:

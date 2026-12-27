@@ -1,4 +1,4 @@
-"""What 0.8.0 added, with three real clients. Parts: tags, leave, blackout, flares."""
+"""What 0.8.0 added, with three real clients. Parts: tags, rockets, leave, blackout, flares."""
 import subprocess, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from play_next import *
@@ -29,6 +29,13 @@ def tags(g):
     back(g, A); x, z = stage(g); g.kill(C, B); time.sleep(.5); s = g[C].state(); g.tp(B, x, DECK, z + 9); time.sleep(.8); g.check("they add up", tagged(g)[-1] == (B, 1, 3), tagged(g)[-1])
     g.tp(A, x - 6, DECK, z); time.sleep(1.5); g.kill(A, B); time.sleep(.5); g.tp(B, x - 6, DECK, z); until(lambda: result(g), 5, "win"); end = result(g)
     g.check("holding enough tags wins", end["winners"] == [B] and end["reason"] == "score", end); until(lambda: g.in_lobby(NAMES), 14, "lobby"); g.clean(NAMES); g.check("no tags left over", count(g, "item") == 0)
+def rockets(g):
+    """Real rockets around a dropped tag, with the twist that hands them out; then a knife fight."""
+    begin_with(g, "tags", "Explosives only"); until(lambda: g.gun_id(A), 8, "start"); time.sleep(.5); close_all(g); x, z = stage(g); g.tp(A, x - 6, DECK, z); g.tp(C, x - 6, DECK, z + 9); time.sleep(.5); g.kill(B, C); time.sleep(1)
+    g.check("a tag is lying there", lying(g) == [1], lying(g)); g[A]("slot 0"); g[A](f"lookat {x + 6.5} {DECK} {z + .5}"); g[A]("aim true"); time.sleep(1.2)
+    for _ in range(2): n = g[A].state()["ammo"]; g[A]("shoot 2"); time.sleep(1); g.log("rocket", n, "to", g[A].state()["ammo"], "tags", lying(g)); g[A]("reload"); time.sleep(4)
+    g[A]("aim false"); g.check("rockets don't destroy it", lying(g) == [1], lying(g)); g.tp(C, *[float(v.rstrip("d")) for v in re.search(r"\[(.+?)\]", g.host("data get entity @e[type=item,limit=1] Pos"))[1].split(", ")]) if lying(g) else None; time.sleep(.6); g.check("and it still counts", tagged(g) == [(C, 1, 1)], tagged(g)); over(g, NAMES)
+    begin_with(g, "tags", "Melee only"); until(lambda: has(g, A, "Knife") or any("Knife" in i for i in g[A].state()["inv"]), 8, "knife"); time.sleep(.5); close_all(g); x, z = stage(g); g.kill(B, A); time.sleep(.6); g.tp(A, x + 6, DECK, z); time.sleep(.6); g.check("melee only: tags count too", tagged(g)[-1] == (A, 1, 1), tagged(g)); over(g, NAMES)
 def leave(g):
     """A player who quits leaves what they carried."""
     x, z = start_tags(g); g.kill(A, C); time.sleep(.5); g.tp(C, x, DECK, z); time.sleep(.6); g.check("Charlie holds one", tagged(g)[-1] == (C, 1, 1), tagged(g)); g[C]("disconnect"); time.sleep(1.5); g.check("quitting drops it", lying(g) == [1], lying(g)); back(g, A)
@@ -59,4 +66,4 @@ def flares(g):
     g.check("a flare lights the place", lit > before + 1.5, (before, lit)); g.check("and it's used up", has_flare(A) == 0); time.sleep(max(0, 6.5 - (time.time() - t))); late = glow(g, "eight_flare_late"); time.sleep(max(0, 10 - (time.time() - t))); gone = glow(g, "eight_flare_gone"); g.check("for 8 s", late > before + 1.5 and gone < before + .5, (late, gone)); g.kill(A, B); time.sleep(1); back(g, A); g.check("a new one on respawn", has_flare(A) == 1)
     g[A](f"slot {where}"); g[A]("look 0 40"); time.sleep(.3); g[A]("use"); time.sleep(.6); over(g, NAMES); g.host("forceload add 4377 -23 4423 23"); time.sleep(2); left = lights(g); g.check("no light left in the hall", "No blocks" in left, left); g.check("the lobby is lit again", glow(g, "eight_after2") > g.lit / 2, g.lit)
 
-if __name__ == "__main__": run(globals()[sys.argv[1]], list(NAMES), 25630, voteSeconds=20, twists=False, tagGoal=4, tagMinutes=1 if sys.argv[1] == "leave" else 5, blackoutKills=2)
+if __name__ == "__main__": run(globals()[sys.argv[1]], list(NAMES), 25630, voteSeconds=20, twists=sys.argv[1] == "rockets", tagGoal=4, tagMinutes=1 if sys.argv[1] == "leave" else 5, blackoutKills=2)

@@ -56,7 +56,7 @@ def teams(g):
     start_solo(g, "Headshots"); stage(g); arm(g, A, extra=QUIET); hit(g, A, B); landed = len(re.findall(r"GUNHIT \S+ body", g[A].log.read_text(errors="replace"))); g.check("Headshots only: a body shot that does nothing shows nothing", landed and health(g, B) == 20 and not hints(g, B), (landed, health(g, B), hints(g, B))); over(g, NAMES)
 
 def blast(g):
-    start_solo(g); x, z = deck(g); place(g, A, x + .5 - 11, DECK, z + .5); place(g, B, x + .5, DECK, z + .5, 0); place(g, C, x + 12, DECK, z - 12); arm(g, A, "tacz:rpg7"); g[A](f"lookat {x + 2} {DECK - .5} {z + 3}"); time.sleep(.3); g[A]("shoot 2"); time.sleep(.9); h = [k for k in hints(g, B) if k["color"] == "red"]; hurt_ = 20 - health(g, B)
+    start_solo(g); x, z = deck(g); place(g, A, x + .5 - 11, DECK, z + .5); place(g, B, x + .5, DECK, z + .5, 0); place(g, C, x + 12, DECK, z - 12); arm(g, A, "tacz:rpg7"); g[A](f"lookat {x + 2} {DECK - .5} {z + 3}"); g[A]("aim true"); time.sleep(1); g[A]("shoot 2"); time.sleep(.9); g[A]("aim false"); h = [k for k in hints(g, B) if k["color"] == "red"]; hurt_ = 20 - health(g, B)
     g.check("a blast points to where it went off", h and hurt_ > 0 and math.dist((h[0]["x"], h[0]["z"]), blasts(g)[-1]) < .1 and math.dist(blasts(g)[-1], (x + .5 - 11, z + .5)) > 6, (h, blasts(g), hurt_)); g.check("the shooter sees nothing", not hints(g, A))
     heal(g, B); quiet(g, B); place(g, B, x + 12, DECK, z + 12); arm(g, A, "tacz:rpg7"); g[A](f"look -90 60"); time.sleep(.3); was = len(blasts(g)); g[A]("shoot 2"); time.sleep(.9); g.check("your own rocket shows nothing", len(blasts(g)) > was and not hints(g, A), (health(g, A), hints(g, A), blasts(g))); over(g, NAMES)
 
