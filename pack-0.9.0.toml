@@ -1,0 +1,12 @@
+name = "Gun Minigames"
+version = "0.9.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index-0.9.0.toml"
+hash-format = "sha256"
+hash = "070cd9b0dcdde072894a20275603561a7caec4bc233fc9cc4e3a630f1c9abff1"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.268"

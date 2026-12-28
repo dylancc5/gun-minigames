@@ -1,0 +1,21 @@
+hash-format = "sha256"
+
+[[files]]
+file = "mods/gungames-0.9.0.pw.toml"
+hash = "6a32fcac6817f0bb0629e348495fb0ee51dfd5dec6f6d38154228d3aa8b6737e"
+metafile = true
+
+[[files]]
+file = "mods/tacz-neoforge-1.21.1-1.2.0-hotfix.pw.toml"
+hash = "8a6af1e965505f397ad12daee5cb1e3046cecc0e88ef2d71b18ed5fe3aa0ad14"
+metafile = true
+
+[[files]]
+file = "mods/battleroyale-0.5.7-neoforge-1.21.1.pw.toml"
+hash = "549c78f95ca79c36ca54c5309ad7cf4b77f2ad7b4f95f8c14e6ee486e2dda727"
+metafile = true
+
+[[files]]
+file = "mods/e4mc-neoforge-6.2.3.pw.toml"
+hash = "091422a20bf3b3273249de15e81a51f9f824ff97de3aab34cf1cc25e399629c4"
+metafile = true
