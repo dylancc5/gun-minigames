@@ -36,7 +36,7 @@ def booths(g):
 def names(g):
     t = exact(g, "each name once after loading a saved world"); g.check("the middle says what to do, and no Play again yet", "PICK A MODE" in t and "" in t, t)
     g.menu(A, "br"); time.sleep(1.2); t = texts(g); g.check("the middle shows the vote", any(re.fullmatch(r"BATTLE ROYALE STARTS IN \d+S", x) for x in t), t); g[B]("close"); g.tp(B, .5, 64, 8.5); g[B]("look 180 0"); time.sleep(.5); g[B]("shot lobby_vote")
-    g[C]("click 26"); g[B]("use"); g.ready(A, B); until(lambda: g[A].state()["gliding"], 10, "start"); time.sleep(1); t = exact(g, "still once with a match on"); g.check("the middle shows the match", "BATTLE ROYALE IN PROGRESS" in t, t)
+    until(lambda: "vote" in screen(g, C), 5, "vote screen"); g[C]("click 26"); g[B]("use"); g.ready(A, B); until(lambda: g[A].state()["gliding"], 10, "start"); time.sleep(1); t = exact(g, "still once with a match on"); g.check("the middle shows the match", "BATTLE ROYALE IN PROGRESS" in t, t)
     g.menu(C, "br"); time.sleep(15); home(g); time.sleep(.5); t = exact(g, "each name once after everyone was far away"); g.check("Play again shows", "PLAY AGAIN" in t and "PICK A MODE" in t, t)
 
 def player(g):
@@ -56,7 +56,7 @@ def player(g):
 def again(g):
     button = lambda: "passed" in g.host("execute if block 0 65 -1 polished_blackstone_button")
     def press(n): g.tp(n, .5, 64, 1.5); time.sleep(.5); g[n]("lookat 0.5 65.05 -0.5"); time.sleep(.3); click(g, n)
-    g.check("no button before the first match", not button()); g.menu(A, "gungame"); g[C]("click 26"); g.ready(A, B); until(lambda: g.gun_id(A), 8, "start"); home(g); h = head(g); g.check("the menu is logged as the compass", h["via"] == "COMPASS", h); g.check("the button is there after a match", button())
+    g.check("no button before the first match", not button()); g.menu(A, "gungame"); until(lambda: "vote" in screen(g, C), 5, "vote screen"); g[C]("click 26"); g.ready(A, B); until(lambda: g.gun_id(A), 8, "start"); home(g); h = head(g); g.check("the menu is logged as the compass", h["via"] == "COMPASS", h); g.check("the button is there after a match", button())
     g.clean(NAMES); g.check("only those who played get the clock", "Gun Game" in g.slot(A, 1) and "Gun Game" in g.slot(B, 1) and not g.slot(C, 1), g.slot(C, 1)); press(C); g.check("someone who hasn't played gets no vote", screen(g, C) == "" and screen(g, A) == "", screen(g, C)); g.tp(C, .5, 64, 13)
     press(B); g.check("the button restarts the vote for the same mode", all(screen(g, n) == "Gun Game: vote" for n in NAMES), [screen(g, n) for n in NAMES]); g.ready(*NAMES); until(lambda: g.gun_id(A), 8, "start"); home(g); h = head(g); g.check("logged as Play again", h["via"] == "AGAIN" and h["wait"] >= 5, h)
     g[A]("slot 1"); time.sleep(.3); click(g, A); g.check("so does the clock", all(screen(g, n) == "Gun Game: vote" for n in NAMES), [screen(g, n) for n in NAMES]); g[A]("close"); g.host("games cancel"); time.sleep(.5)
