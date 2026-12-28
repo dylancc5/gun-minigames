@@ -4,12 +4,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from play_range import *
 def signs(g):
     a = g[A]; width = lambda t: int(a("width " + t)) if t else 0; lines, days = set(), {}
-    for d in range(20900, 20975): g.host(f"rangeday {d}"); time.sleep(.1); b = board(g, 8, 10); days[d] = b[1:4]; lines |= set(b)
+    for d in range(20900, 20975): g.host(f"rangeday {d}"); time.sleep(.1); b = board(g, 6, 17); days[d] = b[1:4]; lines |= set(b)
     g.check("names are names", not any("tacz." in l for l in lines), len(lines)); wide = {l: width(l) for l in lines}; g.check("every line fits a sign", max(wide.values()) <= 90, max(wide.items(), key=lambda x: x[1]))
     cut = sorted(" ".join(n) for n in days.values() if n[2]); g.log("three-line names", sorted(set(cut)))
     rows = ["5 WWWWWWWW 9950", "1 WWWWWWWWW 950"]; g.check("the widest row fits", all(width(r) <= 90 for r in rows), [width(r) for r in rows])
     g.host(f"rangeday {next(d for d, n in days.items() if n[2])}"); time.sleep(.3)
-    g.host('data merge block 8 66 10 {front_text:{messages:[\'"1 WWWWWWWW 9950"\',\'"2 SomeLong 1250"\',\'"3 Bravo 900"\',\'"4 Charlie 650"\']}}'); g.host(f"tp {A} 9 64 7.5 0 -8"); time.sleep(1.5); a("shot range_signs")
+    g.host('data merge block 6 66 17 {front_text:{messages:[\'"1 WWWWWWWW 9950"\',\'"2 SomeLong 1250"\',\'"3 Bravo 900"\',\'"4 Charlie 650"\']}}'); g.host(f"tp {A} 7.5 64 14.5 0 -8"); time.sleep(1.5); a("shot range_signs")
 
 def wall(g):
     """The island spot where a playtest once lost 5 health: right against a wall, and a quarter block away from it."""

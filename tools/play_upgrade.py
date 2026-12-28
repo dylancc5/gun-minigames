@@ -1,9 +1,11 @@
 """Opens a copy of a world and settings file left by the last release, then compares the lobby with a freshly built one."""
 import sys, pathlib, shutil, struct, zlib, gzip, io
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from play_range import board
 from lan import *
 import lan
 FRESH, SETTINGS = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+SCORES = []
 SAVE = ROOT / "run/clientAlpha/saves/Games"; CONF = ROOT / "run/clientAlpha/config/gungames.json"
 
 def nbt(data):
@@ -41,9 +43,11 @@ def play(g):
     a = g["Alpha"]; g.tp("Alpha", .5, 64, 8.5); a("lookat 0.5 66 -9"); time.sleep(1.5); a("shot upgraded_lobby")
     for x, z, name in BOOTHS:
         at_booth(g, "Alpha", x, z); hit = a("useblock"); time.sleep(.7); s = a.state(); g.check(f"{name} booth opens", name in s["screen"], (hit, s["screen"])); a("close"); g.host("games cancel"); time.sleep(.5)
+    ever = [f"{i} {s['name'][:8]} {s['points']}" for i, s in enumerate(SCORES, 1)]; wall = [l for l in board(g, 8, 17)[4:] if l]; g.check("every high score is on the new wall", wall == ever[:len(wall)] and len(wall) == min(len(ever), 8), (wall, ever))
     until(lambda: g.in_lobby(["Alpha", "Bravo"]) or g.tp("Alpha", .5, 64, .5), 9, "lobby"); g.host("save-all flush"); time.sleep(2)
     old, new = blocks(SAVE), blocks(FRESH); bad = [(p, old.get(p), new.get(p)) for p in old.keys() | new.keys() if old.get(p) != new.get(p)]; g.check("same lobby as a new world, block for block", len(new) > 1000 and not bad, (len(new), len(bad), bad[:8]))
 
 if __name__ == "__main__":
+    kept = SAVE / "data/gungames_scores.dat"; SCORES = nbt(gzip.decompress(kept.read_bytes()))["data"]["ever"] if kept.exists() else []
     lan.Lan.tune = lambda self, **_: shutil.copy(SETTINGS, CONF)
     run(play, ["Alpha", "Bravo"], 25616)

@@ -120,7 +120,7 @@ public final class LobbyMap implements GameMap {
         for (int x = -W + 1; x <= 0; x++)
             for (int z = NORTH_EDGE + 1; z <= 5; z++) {
                 double away = Math.hypot(x, z);
-                if (away > PLAZA && away <= PLAZA + 2) b.fill(x, 0, z, x, 1, z, States.leaves(Noise.at(x, 0, z, 3) < 0.25 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES));
+                if (away > PLAZA) b.fill(x, 0, z, x, 1, z, States.leaves(Noise.at(x, 0, z, 3) < 0.25 ? Blocks.FLOWERING_AZALEA_LEAVES : Blocks.AZALEA_LEAVES));
             }
         b.fill(-12, 0, 1, -10, 0, 3, Blocks.SPRUCE_PLANKS);
         b.fill(-12, 1, 1, -10, 1, 3, States.leaves(Blocks.FLOWERING_AZALEA_LEAVES));

@@ -30,7 +30,9 @@ After that, turn Tailscale on and join from the server list. You can only reach 
 
 ## Play
 
-Right-click the compass to pick a mode. Everyone votes on the map and an optional twist, then the match starts. Closed the vote, sat out or just joined? Right-click the compass again.
+Right-click a booth in the lobby, or the compass, to pick a mode. Everyone votes on the map and an optional twist, then the match starts. Closed the vote, sat out or just joined? Right-click the compass again.
+
+After a match, the button in the middle of the lobby and the clock next to your compass start the same mode again.
 
 | Mode | How to win |
 |---|---|
@@ -42,13 +44,13 @@ Right-click the compass to pick a mode. Everyone votes on the map and an optiona
 | One in the chamber | One bullet and nothing else. Any hit kills. A kill gives you a bullet at once; an empty gun gets one after 7 seconds. First to 15, or the most after 5 minutes. |
 | Kill confirm | Everyone for themselves. The dead drop a tag, and anyone can take it: it gives you full health, ammo and gadgets. Die and you drop all of yours. First to hold 10, or the most after 5 minutes. |
 | Blackout | Everyone for themselves in a pitch-black hall, all with the same rifle. Its scope shows bodies glowing. It runs for 7 seconds, then recharges while lowered; the green bar shows what is left. Firing lights you up. You have one flare. A kill gives you full health and ammo. First to 15, or the most after 5 minutes. |
-| 1v1 challenge | Pick any opponent, and a twist if you like. |
+| 1v1 challenge | Right-click a player in the lobby, or pick one from the compass menu. Add a twist if you like. After the match, the clock asks for a rematch. |
 
 In team deathmatch, free for all and king of the hill, the dead leave a star. It gives you full health, ammo and gadgets.
 
 **Explosives only** gives everyone a rocket launcher and a grenade launcher. **Melee only** gives everyone a knife; in battle royale, chests hold blades. In both you pick your gadget before you respawn.
 
-The shooting range is the gray booth in the lobby, or the target in the compass menu. Its own compass picks guns and attachments and starts the 60-second challenge: 100 points for a target, 150 with a headshot. Everyone gets the same gun, and it changes every day. The best five scores are on the lobby wall.
+The shooting range is the booth behind you when you arrive in the lobby, or the target in the compass menu. Its own compass picks guns and attachments and starts the 60-second challenge: 100 points for a target, 150 with a headshot. Everyone gets the same gun, and it changes every day. The best five scores are on the lobby wall.
 
 | Control | Default |
 |---|---|
