@@ -41,7 +41,7 @@ def checks():
     gradle = lambda *a: run(ROOT / "gradlew", *a, "--console=plain", "-q", env=os.environ | {"JAVA_HOME": str(package.JAVA.parent)})
     gradle("build")
     jar = ROOT / f"build/libs/gungames-{version()}.jar"
-    if any("gungames/dev" in n for n in zipfile.ZipFile(jar).namelist()): sys.exit("test code is inside the mod")
+    if any("gungames/dev" in n or "gungames/quiet" in n for n in zipfile.ZipFile(jar).namelist()): sys.exit("test code is inside the mod")
     def rules(): gradle("runGameTestServer"); return "game tests passed"
     def maps():
         out = run("python3", "-I", ROOT / "tools/check_maps.py", "")

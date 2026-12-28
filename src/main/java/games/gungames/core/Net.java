@@ -23,7 +23,7 @@ import java.util.Optional;
 
 /** Every message between server and client. Bump VERSION on any change, so mismatched copies are refused at join. */
 public final class Net {
-    private static final String VERSION = "8";
+    private static final String VERSION = "9";
 
     public record Banner(Component title, Component subtitle, int stay) implements CustomPacketPayload {
         static final Type<Banner> TYPE = named("banner");
